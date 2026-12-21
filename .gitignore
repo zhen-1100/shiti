@@ -1,0 +1,16 @@
+node_modules/
+dist/
+.env*
+*.log
+*.apk
+*.jks
+*.keystore
+local.properties
+.local/
+private/
+*.pdf
+*.docx
+*.jpg
+.DS_Store
+.idea/
+.vscode/
