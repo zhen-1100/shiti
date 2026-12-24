@@ -1,0 +1,93 @@
+import { expect, test } from '@playwright/test'
+import { registerAndEnter } from './helpers'
+
+test.use({ hasTouch: true, isMobile: true })
+test('触屏拖动时可同时看到相邻题，松手翻页，拉回不误选', async ({ page }) => {
+  await registerAndEnter(page)
+  await page.getByRole('button', { name: '立即开始' }).tap()
+  const session = await page.context().newCDPSession(page)
+  const touch = (type: 'touchStart' | 'touchMove' | 'touchEnd' | 'touchCancel', x = 0, y = 0) =>
+    session.send('Input.dispatchTouchEvent', { type, touchPoints: x ? [{ x, y }] : [] })
+  const article = page.locator('.question-page')
+  const top = page.locator('.mode-switch')
+  const bottom = page.locator('.paper-actions')
+  const modeBox = await top.boundingBox()
+  const buttonBox = await bottom.boundingBox()
+  const first = page.locator('.choices button').first()
+  const y = Math.round((await first.boundingBox())!.y + 20)
+  const idle = async () =>
+    expect
+      .poll(() => page.locator('.swipe-track').evaluate((el) => getComputedStyle(el).transform))
+      .toBe('none')
+  await touch('touchStart', 300, y)
+  await touch('touchMove', 190, y)
+  await touch('touchMove', 105, y)
+  await expect(article).toHaveCount(2)
+  expect((await article.first().boundingBox())!.x).toBeCloseTo(-195, 0)
+  expect((await article.last().boundingBox())!.x).toBeCloseTo(195, 0)
+  await expect(page.locator('.page-no')).toHaveText(['01', '02'])
+  expect(await top.boundingBox()).toEqual(modeBox)
+  expect(await bottom.boundingBox()).toEqual(buttonBox)
+  await expect(page.locator('.paper-pager b')).toHaveText('1 / 4')
+  await touch('touchEnd')
+  await expect(page.locator('.paper-pager b')).toHaveText('2 / 4')
+  await expect(article).toHaveCount(1)
+  await touch('touchStart', 100, y)
+  await touch('touchMove', 290, y)
+  await touch('touchMove', 120, y)
+  await touch('touchEnd')
+  await idle()
+  await expect(page.locator('.paper-pager b')).toHaveText('2 / 4')
+  await touch('touchStart', 100, y)
+  await touch('touchMove', 300, y)
+  await touch('touchCancel')
+  await idle()
+  await expect(page.locator('.paper-pager b')).toHaveText('2 / 4')
+  await touch('touchStart', 100, y)
+  await touch('touchMove', 300, y)
+  await touch('touchEnd')
+  await expect(page.locator('.paper-pager b')).toHaveText('1 / 4')
+  await expect(first).toHaveAttribute('aria-pressed', 'false')
+  await touch('touchStart', 100, y)
+  await touch('touchMove', 300, y)
+  await touch('touchEnd')
+  await idle()
+  await expect(page.locator('.paper-pager b')).toHaveText('1 / 4')
+  await first.tap()
+  await expect(first).toHaveAttribute('aria-pressed', 'true')
+})
+
+test('小屏长题可纵向滚动，顶栏模式和底部操作保持可见', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 530 })
+  await registerAndEnter(page)
+  await page.getByRole('button', { name: '立即开始' }).tap()
+  const mode = page.getByRole('button', { name: '背题', exact: true })
+  await mode.tap()
+  await page.locator('.question-page').evaluate((el) => {
+    el.addEventListener('scrollend', () => el.setAttribute('data-settled', 'true'), { once: true })
+  })
+  const session = await page.context().newCDPSession(page)
+  await session.send('Input.dispatchTouchEvent', {
+    type: 'touchStart',
+    touchPoints: [{ x: 220, y: 310 }],
+  })
+  for (const y of [290, 260, 215, 160])
+    await session.send('Input.dispatchTouchEvent', {
+      type: 'touchMove',
+      touchPoints: [{ x: 210, y }],
+    })
+  await session.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
+  await expect
+    .poll(() => page.locator('.question-page').evaluate((el) => el.scrollTop))
+    .toBeGreaterThan(40)
+  await expect(page.locator('.paper-pager b')).toHaveText('1 / 4')
+  await expect(mode).toBeInViewport()
+  await expect(mode).toHaveAttribute('aria-pressed', 'true')
+  await expect(page.getByRole('button', { name: '下一题' })).toBeInViewport()
+  await expect(page.locator('.question-page')).toHaveAttribute('data-settled', 'true')
+  await page.screenshot({ path: '.local/small-reading.png' })
+  await page.getByRole('button', { name: '下一题' }).tap()
+  await expect(page.locator('.page-no')).toHaveText('02')
+  await expect(page.locator('.detail')).toContainText('背题模式')
+  expect(await page.locator('.question-page').evaluate((el) => el.scrollTop)).toBe(0)
+})

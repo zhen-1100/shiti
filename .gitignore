@@ -2,7 +2,15 @@ node_modules/
 dist/
 .env*
 *.log
+/拾题交接报告*.md
+/.ruff_cache/
+*.pem
+*.key
+*.pfx
 *.apk
+*.apk.idsig
+*.p12
+*.dpapi
 *.jks
 *.keystore
 local.properties
@@ -14,3 +22,7 @@ private/
 .DS_Store
 .idea/
 .vscode/
+/src/local/
+__pycache__/
+*.pyc
+/public/papers/

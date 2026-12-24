@@ -1,231 +1,439 @@
 <script setup lang="ts">
+import UpdateDialog from './components/UpdateDialog.vue'
+import PaperTools from './components/PaperTools.vue'
+import QuestionPage from './components/QuestionPage.vue'
+import SwipePages from './components/SwipePages.vue'
+import ResultView from './views/ResultView.vue'
+import LoginView from './views/LoginView.vue'
+import TutorDialog from './components/TutorDialog.vue'
+import { nextTick, onMounted, onUnmounted, ref, watch, computed } from 'vue'
+import { Capacitor, SystemBars, SystemBarsStyle } from '@capacitor/core'
+import { App as NativeApp } from '@capacitor/app'
+import type { PluginListenerHandle } from '@capacitor/core'
 import {
-  Bookmark,
-  ChevronRight,
-  ChevronLeft,
-  BookOpen,
-  CircleCheck,
-  Lightbulb,
-  RotateCcw,
-  Check,
-  X,
-  Database,
-  HeartPulse,
+  House,
+  NotebookPen,
+  CircleX,
+  Star,
+  UserRound,
+  LayoutGrid,
   ArrowRight,
-  Library,
-  BookMarked,
 } from 'lucide-vue-next'
-import { banks } from './banks'
+import ProfileView from './views/ProfileView.vue'
+import BankView from './views/BankView.vue'
+import HomeView from './views/HomeView.vue'
+import QuestionList from './components/QuestionList.vue'
+import { usePractice, type StartOptions } from './usePractice'
+import type { Question } from './quiz'
+import { currentUser, scope } from './auth/session'
+import { paletteMeta, paletteStorageKey } from './palettes'
+import { activePalette } from './paletteState'
+import { wrongOnDay, offsetDay, type GradingMode } from './study'
+import { closeTopOpenDialog, createBackHandler } from './navigation/back'
 
-import { usePractice } from './usePractice'
 const {
   records,
   marks,
   wrong,
   saved,
   totals,
+  elapsed,
   ready,
   warning,
   active,
   heading,
   position,
-  correctCount,
+  pages,
+  reading,
+  grading,
+  finished,
+  reviewOnly,
+  report,
+  reportGrading,
+  shown,
+  legacyCount,
+  full,
+  jump,
+  changeMode,
+  changeGrading,
   current,
-  subject,
   picks,
   reveal,
   busy,
-  hint,
   letters,
   start,
   toggle,
   saveMark,
   advance,
+  submitExam,
+  viewReview,
+  showReport,
+  dismissWrong,
+  groups,
+  days,
+  today,
+  draft,
+  resume,
+  leave,
+  importBank,
+  removeBank,
 } = usePractice()
+
+type TabName = '首页' | '刷题' | '错题' | '收藏' | '我的'
+const tabs: { name: TabName; icon: typeof House }[] = [
+  { name: '首页', icon: House },
+  { name: '刷题', icon: NotebookPen },
+  { name: '错题', icon: CircleX },
+  { name: '收藏', icon: Star },
+  { name: '我的', icon: UserRound },
+]
+const tab = ref<TabName>('首页')
+const originTab = ref<TabName>('首页')
+const bank = ref<InstanceType<typeof BankView>>()
+const paperTools = ref<InstanceType<typeof PaperTools>>()
+
+const dateDialog = ref<HTMLDialogElement>()
+const target = ref(localStorage.getItem(scope + 'target') ?? '')
+const input = ref('')
+const dark = ref(localStorage.getItem('shiti:theme') === 'dark')
+const backToast = ref('')
+let toastTimer: number | undefined
+
+const dailyPool = computed(() => {
+  const exams = groups.value.filter((b) => b.id.startsWith('exam-'))
+  const recent = exams
+    .flatMap((b) => b.questions)
+    .filter((q) => records.value[q.id])
+    .sort((a, b) => records.value[b.id].at - records.value[a.id].at)[0]
+  const focus = exams.find((b) => b.questions.some((q) => q.id === recent?.id))
+  return [...new Set([...wrong.value, ...(focus ?? groups.value[0]).questions])]
+})
+const yesterdayWrong = computed(() =>
+  wrongOnDay(wrong.value, records.value, offsetDay(today.value, -1)),
+)
+const primaryLabel = computed(() => {
+  if (reviewOnly.value)
+    return position.value + 1 === active.value.length ? '返回成绩报告' : '下一题'
+  if (reading.value) return position.value + 1 === active.value.length ? '结束背题' : '下一题'
+  if (grading.value === 'exam')
+    return position.value + 1 === active.value.length ? '去交卷' : '下一题'
+  if (!shown.value) return '确认答案'
+  return full.value ? '查看结果' : '下一题'
+})
+const primaryDisabled = computed(() => {
+  if (busy.value) return true
+  if (reviewOnly.value || reading.value || grading.value === 'exam') return false
+  return !shown.value && !picks.value.length
+})
+
+watch(
+  [dark, activePalette],
+  ([enabled, pal]) => {
+    document.documentElement.classList.toggle('dark', enabled)
+    document.documentElement.dataset.palette = pal
+    const meta = paletteMeta(pal)
+    document
+      .querySelector('meta[name="theme-color"]')
+      ?.setAttribute('content', enabled ? meta.darkPageBg : meta.lightPageBg)
+    localStorage.setItem('shiti:theme', enabled ? 'dark' : 'light')
+    localStorage.setItem(paletteStorageKey, pal)
+    if (Capacitor.isNativePlatform()) {
+      SystemBars.setStyle({
+        style: enabled ? SystemBarsStyle.Dark : SystemBarsStyle.Light,
+      }).catch(() => {})
+    }
+  },
+  { immediate: true },
+)
+
+function setDate() {
+  input.value = target.value >= today.value ? target.value : ''
+  dateDialog.value?.showModal()
+}
+function confirmDate() {
+  target.value = input.value
+  localStorage.setItem(scope + 'target', target.value)
+  dateDialog.value?.close()
+}
+function go(name: TabName) {
+  if (busy.value) return
+  if (active.value.length) leave()
+  tab.value = name
+  window.scrollTo(0, 0)
+}
+function startPractice(name: string, list: Question[], options?: StartOptions) {
+  if (!list.length) return
+  if (!active.value.length) originTab.value = tab.value
+  start(name, list, options)
+}
+function leaveToOrigin() {
+  leave()
+  tab.value = originTab.value
+  window.scrollTo(0, 0)
+}
+function onPrimary() {
+  if (busy.value) return
+  if (!reviewOnly.value && !reading.value && grading.value === 'exam') {
+    if (position.value + 1 === active.value.length) paperTools.value?.openCard()
+    else advance()
+    return
+  }
+  advance()
+}
+function changeGradingMode(mode: GradingMode) {
+  changeGrading(mode)
+}
+async function upload() {
+  go('刷题')
+  await nextTick()
+  bank.value?.openImport()
+}
+
+const backHandler = createBackHandler({
+  closeTopDialog: closeTopOpenDialog,
+  inPractice: () => active.value.length > 0,
+  inReview: () => reviewOnly.value,
+  currentTab: () => tab.value,
+  leavePractice: leaveToOrigin,
+  showReport,
+  goHome: () => go('首页'),
+  showToast: (message) => {
+    backToast.value = message
+    window.clearTimeout(toastTimer)
+    toastTimer = window.setTimeout(() => (backToast.value = ''), 1900)
+  },
+  minimizeApp: () => {
+    if (Capacitor.isNativePlatform()) NativeApp.minimizeApp().catch(() => {})
+  },
+})
+
+let backListener: PluginListenerHandle | undefined
+let disposed = false
+function onBackEvent() {
+  backHandler.handleBack()
+}
+onMounted(async () => {
+  window.addEventListener('shiti:back', onBackEvent)
+  if (Capacitor.isNativePlatform() && Capacitor.isPluginAvailable('App')) {
+    try {
+      const handle = await NativeApp.addListener('backButton', onBackEvent)
+      if (disposed) handle.remove()
+      else backListener = handle
+    } catch {
+      // 部分测试环境或不支持返回事件的宿主忽略即可，不影响页面内返回按钮。
+    }
+  }
+})
+onUnmounted(() => {
+  disposed = true
+  window.removeEventListener('shiti:back', onBackEvent)
+  backListener?.remove()
+  window.clearTimeout(toastTimer)
+})
 </script>
 
 <template>
-  <main>
-    <header>
-      <button class="brand" :disabled="busy" aria-label="拾题首页" @click="start('', [])">
-        <svg viewBox="0 0 40 40" width="36" height="36" aria-hidden="true">
-          <rect width="40" height="40" rx="12" fill="#145e50" />
-          <path
-            d="M9 12Q15 11 20 15Q25 11 31 12V28Q25 27 20 31Q15 27 9 28Z M20 15V30"
-            fill="none"
-            stroke="#f8ffec"
-            stroke-width="2"
-            stroke-linejoin="round"
-          />
-          <path d="M25 8V19L28 17L31 19V8Z" fill="#e1b05f" />
-        </svg>
-        拾题
-      </button>
-      <span class="status"><i />本机练习</span>
-    </header>
-    <p v-if="warning" role="alert">{{ warning }}</p>
-    <p v-if="!ready">正在读取练习记录…</p>
-    <section v-else-if="!active.length" class="home">
-      <div class="hero">
-        <div class="caption">学习记录</div>
-        <h1>
-          练过 <strong>{{ Object.keys(records).length }}</strong> 道题
-        </h1>
-        <p>
-          累计作答 {{ totals.attempts }} 次　·　正确率
-          {{ totals.attempts ? Math.round((totals.passes * 100) / totals.attempts) + '%' : '—' }}
-        </p>
-        <svg class="land" viewBox="0 0 340 188" aria-hidden="true">
-          <circle cx="237" cy="53" r="26" fill="#f0c17a" />
-          <path
-            fill="#b8d6c7"
-            d="M0 178L74 118L114 112L173 66L207 95L261 57L292 77L340 48V188H0Z"
-          />
-          <path fill="#78ad98" d="M38 188Q120 128 180 121T340 73V188Z" />
-          <path fill="#408575" d="M52 188Q136 179 210 141T340 112V188Z" />
-          <defs>
-            <path
-              id="fir"
-              d="M0 0L-6 17H-3L-10 30H-6L-14 45H-9L-18 60H-2V66H2V60H18L9 45H14L6 30H10L3 17H6Z"
-            />
-          </defs>
-          <g fill="#1a6154">
-            <path d="M129 188L340 145V188Z" />
-            <use href="#fir" transform="translate(254 94) scale(1.2)" />
-            <use href="#fir" transform="translate(301 53) scale(1.8)" />
-            <use href="#fir" transform="translate(218 129) scale(.72)" />
-            <use href="#fir" transform="translate(336 114)" />
-          </g>
-          <path
-            d="M153 38q6 0 9 5q4-6 10-6m-40 16q4 0 7 4q4-5 8-5"
-            fill="none"
-            stroke="#347461"
-            stroke-width="2"
-            stroke-linecap="round"
-          />
-        </svg>
-      </div>
-      <div class="shortcuts">
-        <button :disabled="!wrong.length" @click="start('错题重练', wrong)">
-          <BookMarked />错题本 <b>{{ wrong.length }}</b>
-        </button>
-        <button :disabled="!saved.length" @click="start('我的收藏', saved)">
-          <Bookmark />我的收藏 <b>{{ saved.length }}</b>
-        </button>
-      </div>
-      <div class="row title">
-        <h2><Library />练习题库</h2>
-        <small>原创样题 · 共 {{ banks.reduce((n, b) => n + b.questions.length, 0) }} 题</small>
-      </div>
-      <div class="banks">
-        <button
-          v-for="bank in banks"
-          :key="bank.id"
-          class="bank"
-          @click="start(bank.name, bank.questions)"
-        >
-          <span class="symbol" :class="bank.id"
-            ><HeartPulse v-if="bank.id === 'ecg'" /><Database v-else
-          /></span>
-          <span class="banktext"
-            ><b>{{ bank.name }}</b
-            ><small>{{ bank.topic }}</small></span
-          >
-          <span class="num"
-            >{{ bank.questions.filter((q) => records[q.id]).length }} /
-            {{ bank.questions.length }}</span
-          ><ChevronRight :size="18" />
-        </button>
-      </div>
-      <p class="footnote">练习记录保存在当前设备，清除应用数据后将丢失。</p>
-    </section>
-    <section v-else-if="current" class="exercise">
-      <div class="row">
-        <button class="back" :disabled="busy" @click="start('', [])">
-          <ChevronLeft />{{ heading }}
-        </button>
-        <button
-          aria-label="收藏本题"
-          :aria-pressed="marks.includes(current.id)"
-          :disabled="busy"
-          @click="saveMark"
-        >
-          <Bookmark :fill="marks.includes(current.id) ? 'currentColor' : 'none'" />
-        </button>
-      </div>
-      <div class="row sub">
-        <span>{{ subject?.topic }}</span
-        ><b>{{ position + 1 }} / {{ active.length }}</b>
-      </div>
-      <div class="meter">
-        <div :style="{ width: ((position + 1) / active.length) * 100 + '%' }" />
-      </div>
-      <div class="caption">
-        {{
-          current.correct.length > 1 ? '多选题' : current.kind === '判断' ? '判断题' : '单选题'
-        }}
-        · {{ current.context || current.kind === '共用选项' ? current.kind : '练习样题' }}
-      </div>
-      <p v-if="current.context" class="context">{{ current.context }}</p>
-      <h1>{{ current.stem }}</h1>
-      <svg
-        v-if="current.id === 'ecg-1'"
-        class="trace"
-        viewBox="0 0 328 68"
-        role="img"
-        aria-label="两个心动周期示意"
-      >
-        <path
-          d="M0 40H19 Q25 27 32 40H47L50 44L55 6L60 57L64 40H84C96 40 97 24 107 24S118 40 132 40H183Q189 27 196 40H211L214 44L219 6L224 57L228 40H248C260 40 261 24 271 24S282 40 296 40H328"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="1.8"
-          stroke-linejoin="round"
+  <LoginView v-if="!currentUser" />
+
+  <template v-else>
+    <main
+      :class="{ practicing: active.length > 0 && !finished, 'result-main': finished && report }"
+    >
+      <p v-if="warning" class="app-warning" role="alert">{{ warning }}</p>
+      <p v-if="!ready" class="app-loading">正在读取练习记录…</p>
+
+      <template v-else-if="!active.length">
+        <HomeView
+          v-if="tab === '首页'"
+          :today="today"
+          :target="target"
+          :dark="dark"
+          :records="records"
+          :days="days"
+          :totals="totals"
+          :draft="draft"
+          :wrong="wrong"
+          :questions="dailyPool"
+          :yesterday-wrong="yesterdayWrong"
+          @theme="dark = !dark"
+          @set-date="setDate"
+          @start="startPractice"
+          @resume="resume"
+          @browse="go('刷题')"
         />
-      </svg>
-      <div class="choices">
-        <button
-          v-for="(choice, i) in current.choices"
-          :key="current.id + i"
-          :aria-pressed="picks.includes(i)"
-          :disabled="busy || reveal !== null"
-          :class="{
-            right: reveal !== null && current.correct.includes(i),
-            bad: reveal === false && picks.includes(i) && !current.correct.includes(i),
-          }"
-          @click="toggle(i)"
+
+        <QuestionList
+          v-else-if="tab === '错题' || tab === '收藏'"
+          :title="tab === '错题' ? '错题本' : '我的收藏'"
+          :list="tab === '错题' ? wrong : saved"
+          @start="startPractice"
+          @browse="go('刷题')"
+          @remove="dismissWrong"
+        />
+
+        <ProfileView
+          v-else-if="tab === '我的'"
+          :today="today"
+          :target="target"
+          :dark="dark"
+          :elapsed="elapsed"
+          :days="days"
+          :totals="totals"
+          :groups="groups"
+          :records="records"
+          @theme="dark = !dark"
+          @set-date="setDate"
+          @upload="upload"
+          @review="go('错题')"
+          @start="startPractice"
+        />
+      </template>
+
+      <ResultView
+        v-else-if="finished && report"
+        :heading="heading"
+        :report="report"
+        :grading="reportGrading"
+        @redo="(qs) => startPractice('错题重做', qs)"
+        @restart="startPractice(heading, active)"
+        @leave="leaveToOrigin"
+        @review="viewReview"
+      />
+
+      <section v-else-if="current" class="exercise paper">
+        <PaperTools
+          ref="paperTools"
+          :list="active"
+          :heading="heading"
+          :index="position"
+          :marked="marks.includes(current.id)"
+          :busy="busy"
+          :reading="reading"
+          :grading="grading"
+          :review-only="reviewOnly"
+          :legacy="legacyCount"
+          :pages="pages"
+          @leave="leaveToOrigin"
+          @mark="saveMark"
+          @jump="jump"
+          @mode="changeMode"
+          @grading="changeGradingMode"
+          @submit="submitExam"
+          @report="showReport"
+        />
+        <SwipePages
+          :index="position"
+          :count="active.length"
+          :busy="busy"
+          @jump="jump"
+          v-slot="{ index }"
         >
-          <span>{{ letters[i] }}</span>{{ choice }}
-          <Check v-if="reveal !== null ? current.correct.includes(i) : picks.includes(i)" /><X
-            v-else-if="reveal !== null && picks.includes(i)"
+          <QuestionPage
+            :current="active[index]"
+            :index="index"
+            :reading="reading"
+            :review="reviewOnly"
+            :old-page="index < legacyCount"
+            :picks="pages[active[index].id]?.picks ?? []"
+            :reveal="pages[active[index].id]?.result ?? null"
+            :busy="busy"
+            :letters="letters"
+            @pick="toggle"
           />
-        </button>
-      </div>
-      <div v-if="reveal !== null" class="detail" role="status">
-        <b
-          >{{ reveal ? '答对了' : '回答有误' }} · 正确答案
-          {{ current.correct.map((i) => letters[i]).join('、') }}</b
+        </SwipePages>
+        <div class="paper-actions">
+          <button
+            class="tool-icon"
+            aria-label="答题卡"
+            title="答题卡"
+            :disabled="busy"
+            @click="paperTools?.openCard()"
+          >
+            <LayoutGrid />
+          </button>
+          <button class="primary" :disabled="primaryDisabled" @click="onPrimary">
+            {{ primaryLabel }}<ArrowRight :size="18" />
+          </button>
+        </div>
+        <TutorDialog
+          :key="current.id + (shown ? '/review' : '/hint')"
+          :q="current"
+          :picks="picks"
+          :revealed="shown"
+        />
+      </section>
+
+      <KeepAlive>
+        <BankView
+          v-if="ready && !active.length && tab === '刷题'"
+          :groups="groups"
+          :records="records"
+          ref="bank"
+          :add="importBank"
+          :remove-bank="removeBank"
+          @start="startPractice"
+        />
+      </KeepAlive>
+
+      <nav v-if="!active.length" class="tab-bar" aria-label="主导航">
+        <button
+          v-for="item in tabs"
+          :key="item.name"
+          :aria-current="tab === item.name ? 'page' : undefined"
+          @click="go(item.name)"
         >
-        <p>{{ current.reason }}</p>
-      </div>
-      <div class="detail" v-else-if="hint" role="status">{{ current.hint }}</div>
-      <div class="actions">
-        <button v-if="reveal === null" @click="hint = !hint">
-          <Lightbulb />{{ hint ? '收起提示' : '提示' }}
+          <component :is="item.icon" />{{ item.name }}
         </button>
-        <button v-else @click="start('', [])"><BookOpen />题库</button>
-        <button class="primary" :disabled="busy || !picks.length" @click="advance">
-          {{ reveal === null ? '确认答案' : position + 1 === active.length ? '查看结果' : '下一题'
-          }}<ArrowRight :size="18" />
-        </button>
-      </div>
-    </section>
-    <section v-else class="summary">
-      <CircleCheck :size="48" />
-      <h1>练习完成</h1>
-      <p>{{ heading }} · 共 {{ active.length }} 题，答对 {{ correctCount }} 题</p>
-      <button class="primary" @click="start(heading, active)"><RotateCcw />再练一次</button>
-      <button @click="start('', [])">返回题库</button>
-    </section>
-  </main>
+      </nav>
+    </main>
+
+    <dialog ref="dateDialog" aria-label="选择考研日期">
+      <form @submit.prevent="confirmDate">
+        <h2>设置考研日期</h2>
+        <label
+          >目标考试日<input type="date" required :min="today" max="2099-12-31" v-model="input"
+        /></label>
+        <div class="actions">
+          <button type="button" @click="dateDialog?.close()">取消</button
+          ><button class="primary">保存</button>
+        </div>
+      </form>
+    </dialog>
+
+    <UpdateDialog />
+    <div v-if="backToast" class="back-toast" role="status">{{ backToast }}</div>
+  </template>
 </template>
+
+<style scoped>
+.app-warning {
+  margin: 12px 16px 0;
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: #fff5f1;
+  font-size: 13px;
+}
+.dark .app-warning {
+  background: #492a28;
+}
+.app-loading {
+  padding: 60px 20px;
+  text-align: center;
+  color: var(--muted);
+}
+.back-toast {
+  position: fixed;
+  left: 50%;
+  bottom: calc(96px + var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px)));
+  transform: translateX(-50%);
+  background: #1a322ddd;
+  color: #fff;
+  padding: 9px 18px;
+  border-radius: 22px;
+  font-size: 13px;
+  z-index: 60;
+  pointer-events: none;
+  white-space: nowrap;
+  box-shadow: 0 4px 16px #0003;
+}
+</style>

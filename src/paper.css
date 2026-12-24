@@ -1,0 +1,268 @@
+:root:has(.exercise.paper) {
+  overscroll-behavior-x: none;
+}
+main.practicing:has(.paper) {
+  padding: 0;
+  max-width: 760px;
+}
+.exercise.paper {
+  --miss: #a93728;
+  --incorrect: #fff5f1;
+  --type-size: 18px;
+  --song: Georgia, 'Songti SC', SimSun, 'Noto Serif CJK SC', serif;
+  --paper-gutter: clamp(18px, 6.4vw, 40px);
+  --safe-top: var(--safe-area-inset-top, env(safe-area-inset-top, 0px));
+  --safe-bottom: var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px));
+  color: var(--ink);
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  padding: calc(10px + var(--safe-top)) var(--paper-gutter) 0;
+  height: 100vh;
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  touch-action: pan-y pinch-zoom;
+}
+.dark .exercise.paper {
+  --miss: #ffb5a8;
+  --incorrect: #492a28;
+}
+.paper .paper-top {
+  display: grid;
+  grid-template-columns: 44px 1fr 44px;
+  align-items: center;
+  gap: 8px;
+}
+.paper .paper-top .back,
+.paper .paper-top .bookmark-btn {
+  width: 44px;
+  min-width: 44px;
+  min-height: 40px;
+  color: var(--ink);
+  justify-content: center;
+}
+.paper .paper-top .bookmark-btn {
+  color: var(--green);
+}
+.paper .mode-switch {
+  justify-self: center;
+  display: flex;
+  background: var(--light);
+  border-radius: 22px;
+  padding: 3px;
+}
+.paper .mode-switch button {
+  min-height: 34px;
+  min-width: 84px;
+  font-size: 14px;
+  font-weight: 600;
+  border-radius: 18px;
+  color: var(--muted);
+}
+.paper .mode-switch button[aria-pressed='true'] {
+  background: var(--btn);
+  color: white;
+}
+.paper .paper-sub {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 6px;
+  min-height: 34px;
+}
+.paper .paper-heading {
+  font-size: 13px;
+  color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
+}
+.paper .paper-pager {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+}
+.paper .paper-pager button {
+  min-width: 32px;
+  min-height: 32px;
+  color: var(--muted);
+}
+.paper .paper-pager svg {
+  width: 16px;
+}
+.paper .paper-pager b {
+  font-size: 13px;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.paper .grading-bar {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 4px;
+  padding: 3px;
+  background: var(--light);
+  border-radius: 12px;
+}
+.paper .grading-bar button {
+  min-height: 28px;
+  min-width: 58px;
+  font-size: 12px;
+  border-radius: 9px;
+  color: var(--muted);
+}
+.paper .grading-bar button[aria-pressed='true'] {
+  background: var(--surface);
+  color: var(--green);
+  font-weight: 600;
+}
+.paper .grading-bar small {
+  margin-left: auto;
+  padding-right: 8px;
+  font-size: 11px;
+  color: var(--muted);
+}
+.paper .review-banner {
+  margin-top: 8px;
+  min-height: 34px;
+  font-size: 13px;
+  border-radius: 10px;
+  background: var(--light);
+  color: var(--green);
+}
+.paper .swipe-window {
+  margin-top: 8px;
+}
+.paper .folio {
+  display: flex;
+  align-items: center;
+  margin: 8px 0 10px;
+  gap: 12px;
+  color: var(--muted);
+}
+.paper .folio .caption {
+  flex: 1;
+  font-size: 13px;
+  color: inherit;
+}
+.paper .page-no {
+  font:
+    italic 36px/1 Georgia,
+    serif;
+  color: var(--green);
+}
+.paper h1 {
+  font: bold calc(var(--type-size) + 2px)/1.85 var(--song);
+  margin: 8px 0 24px;
+  white-space: pre-line;
+}
+.paper .context,
+.paper .detail {
+  font-size: var(--type-size);
+  line-height: 1.85;
+  background: var(--light);
+  white-space: pre-line;
+}
+.paper .context {
+  font-family: var(--song);
+  padding: 0;
+  background: none;
+  margin: 6px 0;
+}
+.paper .choices {
+  gap: 0;
+  border-top: 1px solid var(--border);
+  margin-bottom: 12px;
+}
+.paper .choices button {
+  font: var(--type-size)/1.65 var(--song);
+  padding: 14px 6px;
+  gap: 12px;
+  border: 0;
+  border-radius: 0;
+  border-bottom: 1px solid var(--border);
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+.paper .choices button span {
+  font:
+    italic 21px Georgia,
+    serif;
+  background: none;
+  flex-basis: 26px;
+  color: var(--green);
+}
+.paper .choices button[aria-pressed='true']:not(.bad, .right) {
+  box-shadow: inset 3px 0 var(--green);
+  background: var(--light);
+}
+.paper .choices button:is(.bad, .right) span {
+  color: inherit;
+}
+.paper .paper-actions {
+  order: 10;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  background: var(--surface);
+  padding: 10px 0 calc(14px + var(--safe-bottom));
+  border-top: 1px solid var(--border);
+  gap: 10px;
+}
+.paper .paper-actions .tool-icon {
+  width: 48px;
+  min-width: 48px;
+  min-height: 48px;
+  border-radius: 14px;
+  background: var(--light);
+  color: var(--green);
+}
+.paper .paper-actions .tool-icon[aria-pressed='true'] {
+  background: var(--btn);
+  color: #fff;
+}
+.paper .paper-actions .tool-icon:disabled {
+  opacity: 0.38;
+}
+.paper .paper-actions > .primary {
+  min-height: 50px;
+  flex: 1;
+  font-weight: 600;
+}
+.paper .paper-dialog {
+  width: min(92%, 480px);
+  max-height: 88dvh;
+  overflow-y: auto;
+  background: var(--surface);
+  border-radius: 16px;
+  padding: 20px;
+  color: var(--ink);
+}
+@media (max-height: 620px) {
+  .paper .mode-switch button {
+    min-height: 30px;
+  }
+  .paper .paper-sub {
+    margin-top: 2px;
+    min-height: 30px;
+  }
+}
+@media (max-width: 365px) {
+  .exercise.paper {
+    --paper-gutter: 14px;
+  }
+  .paper .mode-switch button {
+    min-width: 74px;
+  }
+  .paper .folio {
+    gap: 8px;
+  }
+  .paper .paper-heading {
+    font-size: 12px;
+  }
+}

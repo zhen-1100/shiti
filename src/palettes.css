@@ -1,0 +1,323 @@
+/* 主题色板：默认 pine（青杉绿）沿用 style.css 中的原始变量。
+   这里只针对非默认色板覆盖 :root[data-palette] 与 :root.dark[data-palette]，
+   浅色与深色两套完整色值同步切换，不残留默认绿。 */
+
+/* ---------- 静谧蓝 ---------- */
+:root[data-palette='blue'] {
+  --green: #1b5e9e;
+  --btn: #1b5e9e;
+  --deck: #1b5e9e;
+  --deck-grad: linear-gradient(135deg, #164a80, #2c7bc4);
+  --deck-muted: #d5e8fb;
+  --deck-btn-bg: #f5faff;
+  --deck-btn-ink: #1a5692;
+  --light: #e8f2fc;
+  --soft: #dfeefa;
+  --muted: #4f6a85;
+  --border: #d3e1ef;
+  --surface: #ffffff;
+  --ink: #162c42;
+  --page-bg: #f3f7fb;
+  --shadow: 0 3px 12px #1d4f8a0d;
+  --bubble-bg: #d4e7fa;
+  --bubble-ink: #133c66;
+  --bar-fill: #b2d6fa;
+  --btn-hover: #154d82;
+  --level1-bg: #d8e9fa;
+  --level1-ink: #16416d;
+  --level2-bg: #86baf0;
+  --level2-ink: #12385c;
+  --level3-bg: #2270b8;
+  --level3-ink: #ffffff;
+  --hill-1: #bcd8f2;
+  --hill-2: #7fb3e6;
+  --hill-3: #458bc9;
+  --hill-4: #256aa6;
+}
+:root.dark[data-palette='blue'] {
+  --green: #82bff5;
+  --btn: #2a72b5;
+  --deck: #1f5a94;
+  --deck-grad: linear-gradient(135deg, #17406e, #286fae);
+  --deck-muted: #cbe2f9;
+  --deck-btn-bg: #eef7ff;
+  --deck-btn-ink: #1c5893;
+  --light: #1e3852;
+  --soft: #1b324a;
+  --muted: #a3bfd9;
+  --border: #2c4965;
+  --surface: #17293a;
+  --ink: #e7f1fc;
+  --page-bg: #0d1824;
+  --shadow: 0 3px 12px #00000040;
+  --bubble-bg: #274f7a;
+  --bubble-ink: #eaf4ff;
+  --bar-fill: #8cc6fa;
+  --btn-hover: #3585cc;
+  --level1-bg: #1b324b;
+  --level1-ink: #d5e8fc;
+  --level2-bg: #2b527b;
+  --level2-ink: #e8f3ff;
+  --level3-bg: #3d80c4;
+  --level3-ink: #ffffff;
+  --hill-1: #365d82;
+  --hill-2: #294c6e;
+  --hill-3: #1e3d59;
+  --hill-4: #162d43;
+}
+
+/* ---------- 葡萄紫 ---------- */
+:root[data-palette='violet'] {
+  --green: #6741a8;
+  --btn: #6741a8;
+  --deck: #5e3a9e;
+  --deck-grad: linear-gradient(135deg, #4d2d85, #8357c4);
+  --deck-muted: #e6d9fb;
+  --deck-btn-bg: #faf7ff;
+  --deck-btn-ink: #5b3696;
+  --light: #f0eafa;
+  --soft: #eae2f8;
+  --muted: #6a5d82;
+  --border: #e0d6f0;
+  --surface: #ffffff;
+  --ink: #2b1f42;
+  --page-bg: #f7f5fb;
+  --shadow: 0 3px 12px #4d2d850d;
+  --bubble-bg: #e7dcfa;
+  --bubble-ink: #3b2269;
+  --bar-fill: #cbb0f7;
+  --btn-hover: #55338c;
+  --level1-bg: #ebe1fa;
+  --level1-ink: #482a7d;
+  --level2-bg: #bfa0f0;
+  --level2-ink: #371c63;
+  --level3-bg: #7b4fc4;
+  --level3-ink: #ffffff;
+  --hill-1: #d7c4f4;
+  --hill-2: #b292e8;
+  --hill-3: #8b62cc;
+  --hill-4: #683fa8;
+}
+:root.dark[data-palette='violet'] {
+  --green: #c4a6f7;
+  --btn: #764eb8;
+  --deck: #623da3;
+  --deck-grad: linear-gradient(135deg, #3d246b, #7449b3);
+  --deck-muted: #e4d5fc;
+  --deck-btn-bg: #f7f1ff;
+  --deck-btn-ink: #61389e;
+  --light: #2e2347;
+  --soft: #281e3f;
+  --muted: #bfb0d6;
+  --border: #3d3059;
+  --surface: #231a34;
+  --ink: #f2ecfc;
+  --page-bg: #161022;
+  --shadow: 0 3px 12px #00000040;
+  --bubble-bg: #45306e;
+  --bubble-ink: #f3ebff;
+  --bar-fill: #d0b5fa;
+  --btn-hover: #8c60cc;
+  --level1-bg: #2b2043;
+  --level1-ink: #e5d7fc;
+  --level2-bg: #483470;
+  --level2-ink: #f2eaff;
+  --level3-bg: #8458cc;
+  --level3-ink: #ffffff;
+  --hill-1: #533d7c;
+  --hill-2: #422f64;
+  --hill-3: #33234f;
+  --hill-4: #261a3c;
+}
+
+/* ---------- 暖阳橙 ---------- */
+:root[data-palette='amber'] {
+  --green: #9c4a1f;
+  --btn: #9c4a1f;
+  --deck: #9c4a1f;
+  --deck-grad: linear-gradient(135deg, #7d3714, #c66a35);
+  --deck-muted: #fbe2d3;
+  --deck-btn-bg: #fffaf6;
+  --deck-btn-ink: #8c3e17;
+  --light: #fbece4;
+  --soft: #f7e2d5;
+  --muted: #805f4d;
+  --border: #ecd8cb;
+  --surface: #ffffff;
+  --ink: #382217;
+  --page-bg: #fbf7f4;
+  --shadow: 0 3px 12px #8c3e170d;
+  --bubble-bg: #f8dcc9;
+  --bubble-ink: #6e2f10;
+  --bar-fill: #f8c79f;
+  --btn-hover: #7f3a16;
+  --level1-bg: #fae6da;
+  --level1-ink: #7d3816;
+  --level2-bg: #f2b58c;
+  --level2-ink: #632a0d;
+  --level3-bg: #c46833;
+  --level3-ink: #ffffff;
+  --hill-1: #f5d1ba;
+  --hill-2: #eca87e;
+  --hill-3: #cf7b48;
+  --hill-4: #a45023;
+}
+:root.dark[data-palette='amber'] {
+  --green: #f0b183;
+  --btn: #a85528;
+  --deck: #8e451f;
+  --deck-grad: linear-gradient(135deg, #6e3112, #a95629);
+  --deck-muted: #fbe2d2;
+  --deck-btn-bg: #fff7f0;
+  --deck-btn-ink: #8e421d;
+  --light: #3b271d;
+  --soft: #332119;
+  --muted: #d1b4a1;
+  --border: #4d3527;
+  --surface: #2b1d16;
+  --ink: #fbf0e8;
+  --page-bg: #1e1511;
+  --shadow: 0 3px 12px #00000040;
+  --bubble-bg: #5c3724;
+  --bubble-ink: #ffefe3;
+  --bar-fill: #f3b98e;
+  --btn-hover: #bf6535;
+  --level1-bg: #352219;
+  --level1-ink: #f8ddcb;
+  --level2-bg: #5b3926;
+  --level2-ink: #ffeadb;
+  --level3-bg: #b36134;
+  --level3-ink: #ffffff;
+  --hill-1: #63432f;
+  --hill-2: #4d3323;
+  --hill-3: #3c2619;
+  --hill-4: #2d1c12;
+}
+
+/* ---------- 蔷薇粉 ---------- */
+:root[data-palette='rose'] {
+  --green: #b03569;
+  --btn: #b03569;
+  --deck: #a52f62;
+  --deck-grad: linear-gradient(135deg, #86204d, #c94d83);
+  --deck-muted: #fad9e8;
+  --deck-btn-bg: #fff8fb;
+  --deck-btn-ink: #99285b;
+  --light: #fce9f1;
+  --soft: #f9dfe9;
+  --muted: #825568;
+  --border: #efd3df;
+  --surface: #ffffff;
+  --ink: #3b1b29;
+  --page-bg: #fbf5f8;
+  --shadow: 0 3px 12px #8f23530d;
+  --bubble-bg: #f8d6e5;
+  --bubble-ink: #751c43;
+  --bar-fill: #f8b4d0;
+  --btn-hover: #922852;
+  --level1-bg: #fbe0eb;
+  --level1-ink: #802048;
+  --level2-bg: #f29ec0;
+  --level2-ink: #661737;
+  --level3-bg: #c04276;
+  --level3-ink: #ffffff;
+  --hill-1: #f7c8da;
+  --hill-2: #ee98b9;
+  --hill-3: #d05f8b;
+  --hill-4: #a33361;
+}
+:root.dark[data-palette='rose'] {
+  --green: #f394bf;
+  --btn: #b23d70;
+  --deck: #982f60;
+  --deck-grad: linear-gradient(135deg, #701c43, #ad3a6b);
+  --deck-muted: #fad8e7;
+  --deck-btn-bg: #fff4f9;
+  --deck-btn-ink: #99285b;
+  --light: #3e2130;
+  --soft: #351c29;
+  --muted: #d2aebe;
+  --border: #513042;
+  --surface: #2c1b25;
+  --ink: #fbeaf1;
+  --page-bg: #1e1118;
+  --shadow: 0 3px 12px #00000040;
+  --bubble-bg: #592c42;
+  --bubble-ink: #ffeef5;
+  --bar-fill: #f6a3c7;
+  --btn-hover: #c84d83;
+  --level1-bg: #361d2a;
+  --level1-ink: #f9d6e5;
+  --level2-bg: #5c3045;
+  --level2-ink: #ffe8f1;
+  --level3-bg: #bd497c;
+  --level3-ink: #ffffff;
+  --hill-1: #6b3a4f;
+  --hill-2: #522c3d;
+  --hill-3: #3f212e;
+  --hill-4: #301822;
+}
+
+/* ---------- 墨岩青 ---------- */
+:root[data-palette='slate'] {
+  --green: #2f4a5c;
+  --btn: #2f4a5c;
+  --deck: #2b4456;
+  --deck-grad: linear-gradient(135deg, #213542, #486b80);
+  --deck-muted: #d8e8f1;
+  --deck-btn-bg: #f7fbfd;
+  --deck-btn-ink: #2b4759;
+  --light: #e7eff3;
+  --soft: #dde8ee;
+  --muted: #586e7b;
+  --border: #d4e0e6;
+  --surface: #ffffff;
+  --ink: #1b2b35;
+  --page-bg: #f4f7f8;
+  --shadow: 0 3px 12px #2135420d;
+  --bubble-bg: #d9e7ee;
+  --bubble-ink: #1f3846;
+  --bar-fill: #b5d0de;
+  --btn-hover: #223846;
+  --level1-bg: #e1edf3;
+  --level1-ink: #284454;
+  --level2-bg: #9cc0d1;
+  --level2-ink: #1c3442;
+  --level3-bg: #3c657d;
+  --level3-ink: #ffffff;
+  --hill-1: #c6dce7;
+  --hill-2: #92b8ca;
+  --hill-3: #5f8ea4;
+  --hill-4: #385f75;
+}
+:root.dark[data-palette='slate'] {
+  --green: #94b8cc;
+  --btn: #3a5d73;
+  --deck: #315062;
+  --deck-grad: linear-gradient(135deg, #1f333f, #3c6175);
+  --deck-muted: #d3e7f0;
+  --deck-btn-bg: #f0f9ff;
+  --deck-btn-ink: #2d4f61;
+  --light: #22333d;
+  --soft: #1d2c35;
+  --muted: #a5bcc8;
+  --border: #314652;
+  --surface: #1b2830;
+  --ink: #eaf2f6;
+  --page-bg: #10181d;
+  --shadow: 0 3px 12px #00000040;
+  --bubble-bg: #2f4959;
+  --bubble-ink: #eaf6fc;
+  --bar-fill: #a6cddd;
+  --btn-hover: #49748e;
+  --level1-bg: #1d2e38;
+  --level1-ink: #d5e9f3;
+  --level2-bg: #335468;
+  --level2-ink: #e8f5fc;
+  --level3-bg: #4a7d99;
+  --level3-ink: #ffffff;
+  --hill-1: #3e5d6e;
+  --hill-2: #304b59;
+  --hill-3: #253b47;
+  --hill-4: #1b2c35;
+}
