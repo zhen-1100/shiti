@@ -4,11 +4,13 @@
 
 ## 第一步，点击选项
 
-在 [App.vue](../src/App.vue) 搜索 `toggle(i)`。Vue 把点击事件交给 [usePractice.ts](../src/usePractice.ts) 里的 toggle。A 对应数组下标 0，B 对应 1。单选会替换选择，多选可以加入或取消一项。此时还没记分，改选不会影响正确率。
+在 [App.vue](../src/App.vue) 找到 `@pick="toggle"`。点击选项会调用 [usePractice.ts](../src/usePractice.ts) 里的 `toggle(index)`，把选项写进 `pages` 中当前题的 `{ picks, result: null }`。A 对应数组下标 0，B 对应 1。单选会替换选择，多选可以加入或取消一项。此时还没记分，改选不会影响正确率。
 
-## 第二步，确认答案
+## 第二步，确认答案与交卷
 
-在 usePractice.ts 找到 advance。提交时设置 busy，避免连续点击导致重复计数。它调用 [storage.ts](../src/storage.ts) 里的 submit，在一个读写事务中读取旧记录、计算新结果、保存。等事务完成，界面才显示解析。
+在 usePractice.ts 找到 `advance`。练习模式下确认时设置 `busy`，避免连续点击导致重复计数；它调用 [storage.ts](../src/storage.ts) 里的 `submit`，在一个读写事务中写入判分结果、学习日历和草稿。
+
+模考模式下点击「下一题」只切换位置不判分；点击答题卡里的「交卷」会触发 `submitExam`，把已选但未判分的题通过 `submitBatch` 在一个事务里批量判分，未作答题不计入作答次数和错题本，最后由 `finishReport` 生成成绩报告。
 
 在 [quiz.ts](../src/quiz.ts) 找到 grade。假设正确答案是 A、C，即 [0, 2]，先选 C 后选 A 得到 [2, 0]。比较数组顺序会误判，所以代码检查答案数是否相同、是否重复、正确选项是否全部存在。判分函数不依赖页面，可以单独测试。
 
