@@ -1,6 +1,7 @@
 {
   "name": "shiti",
   "version": "0.7.7",
+  "license": "MIT",
   "private": true,
   "type": "module",
   "scripts": {
