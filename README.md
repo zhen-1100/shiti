@@ -4,7 +4,7 @@
 
 不需要注册云端账号，不配置任何东西也能刷题；学习记录只保存在你自己的手机里。An offline Kaoyan 306 (Western Medicine Comprehensive / Xi Yi Zong) quiz app for Android.
 
-关键词：考研 306 · 西医综合 · 西综 · 考研刷题 · 306 真题 · 医学考研 · 拾题 shiti · Kaoyan 306 · offline quiz
+关键词：考研 306 · 西医综合 · 西综 · 考研刷题 · 西综刷题 · 306 真题 · 考研真题 · 医学考研 · 拾题 shiti · Kaoyan 306 · offline quiz
 
 [下载最新版本](https://github.com/zhen-1100/shiti/releases/latest) · [全部版本与更新日志](https://github.com/zhen-1100/shiti/releases) · [常见问题](#常见问题) · [源码与开发](#源码与开发)
 
