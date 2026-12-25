@@ -176,6 +176,7 @@ test('按年度题号定位 2023 第 97 题，病例与选项完整，选 D 正�
   await page.getByLabel('搜索考点').fill('2023-97')
   await page.locator('details button').first().click()
   await expect(page.locator('.caption')).toContainText('2023 年 第 97 题')
+  await expect(page.locator('.caption')).toContainText('A型单选')
   await expect(page.locator('.exercise h1')).toContainText('饮酒后')
   await expect(page.locator('.exercise h1')).toContainText('治疗措施')
   const choice = page.locator('.choices button').nth(3)
@@ -193,10 +194,29 @@ test('历史真题按母本答案计分，提交后显示解析', async ({ page 
   await page.getByLabel('搜索考点').fill('1994-6')
   await page.locator('details button').first().click()
   await expect(page.locator('.caption')).toContainText('1994 年 第 6 题')
+  await expect(page.locator('.caption')).toContainText('A型单选')
   await expect(page.getByText(/按 1994 年试题计分/)).toHaveCount(0)
   const option = page.locator('.choices button').nth(3)
   await expect(option).toContainText('10')
   await option.click()
   await page.getByText('确认答案').click()
   await expect(page.locator('.detail')).toContainText('答对了')
+})
+
+test('答题页显示题型标签，A/B/X 三种题型分别正确', async ({ page }) => {
+  test.skip(!existsSync('src/local/2024.json'), '需要本机年度真题')
+  await registerAndEnter(page)
+  await page.getByText('刷题', { exact: true }).click()
+  await page.getByText('考点顺序').click()
+  for (const [id, label] of [
+    ['2024-1', 'A型单选'],
+    ['2024-116', 'B型共用'],
+    ['2024-136', 'X型多选'],
+  ] as const) {
+    await page.getByLabel('搜索考点').fill(id)
+    await page.locator('details button').first().click()
+    await expect(page.locator('.caption')).toContainText(label)
+    await page.locator('.back').click()
+    await page.getByText('考点顺序').click()
+  }
 })

@@ -2,7 +2,7 @@
 import { computed } from 'vue'
 import { Check, X } from 'lucide-vue-next'
 import { sourceTitle } from '../papers'
-import type { Question } from '../quiz'
+import { questionTypeLabel, type Question } from '../quiz'
 import QuestionFigure from './QuestionFigure.vue'
 
 const props = defineProps<{
@@ -32,7 +32,7 @@ const verdict = computed(() => {
   <div class="folio">
     <span class="page-no">{{ String(index + 1).padStart(2, '0') }}</span>
     <span class="caption"
-      >{{ current.correct.length > 1 ? '多选题' : current.kind === '判断' ? '判断题' : '单选题'
+      >{{ questionTypeLabel(current)
       }}<template v-if="current.year"> · {{ sourceTitle(current) }}</template></span
     >
   </div>
