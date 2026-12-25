@@ -250,6 +250,20 @@ test('年份入口整卷交卷后显示总分/300分，其他入口与更早年�
   })
   expect(new Set(sizes.strongs).size).toBe(1)
   expect(new Set(sizes.spans).size).toBe(1)
+  // 正确率在左、总分贴右，中间为自然留白。
+  const pos = await rate.evaluate((el) => {
+    const box = el.getBoundingClientRect()
+    const left = el.querySelector('.rate-group')!.getBoundingClientRect()
+    const right = el.querySelector('.score-group')!.getBoundingClientRect()
+    return {
+      leftGap: left.left - box.left,
+      rightGap: box.right - right.right,
+      middleGap: right.left - left.right,
+    }
+  })
+  expect(pos.leftGap).toBeLessThan(2)
+  expect(pos.rightGap).toBeLessThan(2)
+  expect(pos.middleGap).toBeGreaterThan(40)
   await page.screenshot({ path: '.local/annual-score.png' })
 
   // 考点顺序进入真题不显示总分。

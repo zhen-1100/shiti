@@ -308,7 +308,7 @@ defineExpose({ openCard })
 }
 .good,
 .answer-grid [data-state='正确'] {
-  background: var(--btn);
+  background: #17804f;
   color: #fff;
 }
 .miss,
@@ -318,8 +318,8 @@ defineExpose({ openCard })
 }
 .pick,
 .answer-grid [data-state='已选'] {
-  background: var(--light);
-  color: var(--green);
+  background: var(--btn);
+  color: #fff;
 }
 .blank,
 .answer-grid [data-state='未答'] {

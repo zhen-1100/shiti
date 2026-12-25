@@ -52,11 +52,13 @@ const scoreText = computed(() => {
     <div class="result-hero">
       <small>{{ heading }} · {{ grading === 'exam' ? '模考交卷' : '练习汇总' }}</small>
       <div class="result-rate">
-        <strong>{{ report.rate }}</strong><span>%</span><em>正确率</em>
-        <template v-if="report.annualScore !== undefined">
+        <div class="rate-group">
+          <strong>{{ report.rate }}</strong><span>%</span><em>正确率</em>
+        </div>
+        <div v-if="report.annualScore !== undefined" class="score-group">
           <strong class="score-total">{{ scoreText }}</strong
           ><span>/{{ ANNUAL_SCORE_FULL }}分</span>
-        </template>
+        </div>
       </div>
       <div class="result-bar"><i :style="{ width: report.rate + '%' }" /></div>
       <p>
@@ -185,9 +187,19 @@ const scoreText = computed(() => {
 .result-rate {
   display: flex;
   align-items: baseline;
+  justify-content: space-between;
   flex-wrap: wrap;
   gap: 6px;
   margin: 12px 0 14px;
+}
+.rate-group,
+.score-group {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+}
+.rate-group {
+  margin-right: auto;
 }
 .result-rate strong {
   font-size: 54px;
@@ -201,9 +213,6 @@ const scoreText = computed(() => {
   font-size: 14px;
   margin-left: 8px;
   color: var(--deck-muted);
-}
-.result-rate .score-total {
-  margin-left: 18px;
 }
 .result-bar {
   height: 8px;

@@ -100,3 +100,41 @@ test('横向滑动切题，垂直滚动保持当前题号', async ({ page }) => 
   await swipe(325, 205)
   await expect(page.locator('.paper-pager b')).toHaveText('1 / 4')
 })
+
+
+for (const [paletteId, btn, soft] of [
+  ['blue', 'rgb(27, 94, 158)', 'rgb(223, 238, 250)'],
+  ['pine', 'rgb(20, 94, 80)', 'rgb(225, 240, 233)'],
+] as const) {
+  test(`答题卡状态颜色：正确绿、错误红不随主题变，已选未交用主题深色，未答用主题浅色 · ${paletteId}`, async ({
+    page,
+  }) => {
+    await page.addInitScript((id) => localStorage.setItem('shiti:palette', id), paletteId)
+    await registerAndEnter(page)
+    await clickButton(page, '立即开始')
+
+    // 练习模式：第 1 题答对（正确 B），第 2 题答错（正确 A，故意选 B），第 3 题只选不交，第 4 题不答。
+    await page.locator('.choices button').nth(1).click()
+    await clickButton(page, '确认答案')
+    await clickButton(page, '下一题')
+    await page.locator('.choices button').nth(1).click()
+    await clickButton(page, '确认答案')
+    await clickButton(page, '下一题')
+    await page.locator('.choices button').nth(0).click()
+
+    await clickButton(page, '答题卡')
+    const grid = page.locator('.answer-grid button')
+    await expect(grid.nth(0)).toHaveAttribute('data-state', '正确')
+    await expect(grid.nth(1)).toHaveAttribute('data-state', '错误')
+    await expect(grid.nth(2)).toHaveAttribute('data-state', '已选')
+    await expect(grid.nth(3)).toHaveAttribute('data-state', '未答')
+
+    // 正确固定绿色、错误固定红色，不随主题色变化。
+    await expect(grid.nth(0)).toHaveCSS('background-color', 'rgb(23, 128, 79)')
+    await expect(grid.nth(1)).toHaveCSS('background-color', 'rgb(251, 233, 229)')
+    // 已选未交用主题深色，未答用主题浅色。
+    await expect(grid.nth(2)).toHaveCSS('background-color', btn)
+    await expect(grid.nth(3)).toHaveCSS('background-color', soft)
+    await page.screenshot({ path: `.local/card-states-${paletteId}.png` })
+  })
+}
