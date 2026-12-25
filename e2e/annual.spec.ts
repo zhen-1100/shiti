@@ -291,3 +291,46 @@ test('年份入口整卷交卷后显示总分/300分，其他入口与更早年�
   await expect(page.locator('.result-rate')).toBeVisible()
   await expect(page.locator('.result-rate .score-total')).toHaveCount(0)
 })
+
+test('成绩报告三位数总分与正确率保持同一行，窄屏不溢出', async ({ page }) => {
+  test.skip(!existsSync('src/local/2024.json'), '需要本机年度真题')
+  await registerAndEnter(page)
+  await page.getByText('刷题', { exact: true }).click()
+  await page.locator('.years button').filter({ hasText: '2024' }).click()
+  await page.locator('.grading-bar').getByRole('button', { name: '模考', exact: true }).click()
+  await page.locator('.choices button').nth(2).click()
+  await clickButton(page, '答题卡')
+  await page.locator('.paper-dialog').getByRole('button', { name: '交卷', exact: true }).click()
+  await clickButton(page, '确认交卷')
+  await expect(page.locator('.result-rate')).toBeVisible()
+
+  // 用最宽的组合（100% 正确率 + 272.5 分）检查是否换行或溢出。
+  for (const width of [390, 320]) {
+    await page.setViewportSize({ width, height: 780 })
+    const layout = await page.evaluate(() => {
+      const rate = document.querySelector('.result-rate')!
+      rate.querySelector('.rate-group strong')!.textContent = '100'
+      rate.querySelector('.score-total')!.textContent = '272.5'
+      const box = rate.getBoundingClientRect()
+      const left = rate.querySelector('.rate-group')!.getBoundingClientRect()
+      const right = rate.querySelector('.score-group')!.getBoundingClientRect()
+      return {
+        leftTop: left.top,
+        rightTop: right.top,
+        leftGap: left.left - box.left,
+        rightGap: box.right - right.right,
+        middleGap: right.left - left.right,
+        strongs: [...rate.querySelectorAll('strong')].map((n) => getComputedStyle(n).fontSize),
+        spans: [...rate.querySelectorAll('span')].map((n) => getComputedStyle(n).fontSize),
+        overflow: document.documentElement.scrollWidth - window.innerWidth,
+      }
+    })
+    expect(Math.abs(layout.rightTop - layout.leftTop)).toBeLessThan(1)
+    expect(layout.leftGap).toBeLessThan(2)
+    expect(layout.rightGap).toBeLessThan(2)
+    expect(layout.middleGap).toBeGreaterThan(0)
+    expect(new Set(layout.strongs).size).toBe(1)
+    expect(new Set(layout.spans).size).toBe(1)
+    expect(layout.overflow).toBeLessThanOrEqual(0)
+  }
+})

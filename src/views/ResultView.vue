@@ -189,29 +189,31 @@ const scoreText = computed(() => {
   align-items: baseline;
   justify-content: space-between;
   flex-wrap: wrap;
-  gap: 6px;
+  gap: clamp(3px, 1.3vw, 6px);
   margin: 12px 0 14px;
 }
 .rate-group,
 .score-group {
   display: flex;
   align-items: baseline;
-  gap: 6px;
+  gap: clamp(3px, 1.3vw, 6px);
+  white-space: nowrap;
 }
 .rate-group {
   margin-right: auto;
 }
 .result-rate strong {
-  font-size: 54px;
+  /* 三位数总分（如 272.5）也要和正确率排在同一行，窄屏按视口宽度等比缩小 */
+  font-size: clamp(24px, 9.4vw, 54px);
   line-height: 1;
 }
 .result-rate span {
-  font-size: 20px;
+  font-size: clamp(12px, 4.2vw, 20px);
 }
 .result-rate em {
   font-style: normal;
-  font-size: 14px;
-  margin-left: 8px;
+  font-size: clamp(11px, 3.4vw, 14px);
+  margin-left: clamp(3px, 1.2vw, 8px);
   color: var(--deck-muted);
 }
 .result-bar {
