@@ -21,7 +21,7 @@ import javax.net.ssl.HttpsURLConnection;
 
 @CapacitorPlugin(name="AppUpdate")
 public class AppUpdate extends Plugin {
-    private static final String BASE = "https://github.com/zhen-1100/shiti-releases/releases/download/";
+    private static final String BASE = "https://github.com/zhen-1100/shiti/releases/download/";
     private final AtomicBoolean working = new AtomicBoolean();
     private File apk() { return new File(getContext().getCacheDir(), "shiti-update.apk"); }
 

@@ -1,4 +1,4 @@
-export const latest = 'https://api.github.com/repos/zhen-1100/shiti-releases/releases/latest'
+export const latest = 'https://api.github.com/repos/zhen-1100/shiti/releases/latest'
 export function parseUpdate(data: any, current: string, channel: string) {
   if (!/^v\d+\.\d+\.\d+$/.test(data?.tag_name) || data.draft || data.prerelease)
     throw Error('版本信息无效')

@@ -151,7 +151,7 @@ onBeforeUnmount(() => {
     >
     <a
       v-if="!checking && !downloading"
-      href="https://github.com/zhen-1100/shiti-releases/releases/latest"
+      href="https://github.com/zhen-1100/shiti/releases/latest"
       target="_blank"
       rel="noopener"
       >查看 GitHub 发布页</a

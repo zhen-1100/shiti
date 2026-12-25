@@ -5,7 +5,7 @@ import requests
 root=Path(__file__).resolve().parents[1]
 os.chdir(root)
 owner='zhen-1100'
-repo='shiti-releases'
+repo='shiti'
 base=f'https://api.github.com/repos/{owner}/{repo}'
 s=requests.Session()
 def login():
