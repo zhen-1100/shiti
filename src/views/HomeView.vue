@@ -134,17 +134,13 @@ const focusCount = computed(
           />
         </g>
       </svg>
-      <span class="flag">{{
-        focusCount ? '错题优先' : recommended[0]?.year ? '306 · 历年真题' : '生理学 · 原创样题'
-      }}</span>
+      <span class="flag">{{ focusCount ? '错题优先' : '306 · 历年真题' }}</span>
       <h2>每日推荐</h2>
       <p>
         {{
           focusCount
             ? '推荐 ' + recommended.length + ' 题，先复习 ' + focusCount + ' 道错题'
-            : recommended[0]?.year
-              ? '继续练习 ' + recommended[0].year + ' 年真题，共 ' + recommended.length + ' 题'
-              : '用 ' + recommended.length + ' 道题巩固心脏的电活动'
+            : '继续练习 ' + recommended[0]?.year + ' 年真题，共 ' + recommended.length + ' 题'
         }}
       </p>
       <button @click="$emit('start', '每日推荐', recommended)">立即开始 <ArrowRight /></button>

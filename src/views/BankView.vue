@@ -3,9 +3,8 @@ import { computed, ref, shallowRef } from 'vue'
 import { Stethoscope, FilePlus2, ChevronRight, FileText, Trash2 } from 'lucide-vue-next'
 import ImportTools from '../components/ImportTools.vue'
 import YearShelf from '../components/YearShelf.vue'
-import { subjects, byYear } from '../papers'
-import { banks } from '../banks'
-import type { Bank } from '../banks'
+import { subjects } from '../papers'
+import type { Bank } from '../bank'
 import { questionTypeLabel, type RecordEntry, type Question } from '../quiz'
 import type { StartOptions } from '../usePractice'
 import {
@@ -205,25 +204,8 @@ async function store() {
           {{ f }}
         </button>
       </div>
-      <section v-if="filter === '历年真题' && !byYear.size" class="demo-shelf">
-        <h2>试做样题</h2>
-        <p>源码版不附带历年试卷。可以先练习下面的样题，或导入自己的题库。</p>
-        <button
-          v-for="bank in banks"
-          :key="bank.id"
-          class="panel"
-          @click="emit('start', bank.name, bank.questions)"
-        >
-          <span
-            ><b>{{ bank.name }}</b
-            ><small>{{ bank.topic }}</small></span
-          >
-          <span>{{ bank.questions.length }} 题 ›</span>
-        </button>
-        <button class="primary" @click="openImport">导入我的题库</button>
-      </section>
       <YearShelf
-        v-else-if="filter === '历年真题'"
+        v-if="filter === '历年真题'"
         :records="records"
         @start="(name, list, options) => emit('start', name, list, options)"
       />
@@ -368,25 +350,6 @@ async function store() {
   </section>
 </template>
 <style scoped>
-.demo-shelf {
-  display: grid;
-  gap: 14px;
-  margin: 20px 0;
-}
-.demo-shelf p {
-  color: var(--muted);
-  font-size: 14px;
-}
-.demo-shelf .panel {
-  justify-content: space-between;
-  text-align: left;
-  padding: 16px;
-}
-.demo-shelf small {
-  display: block;
-  margin-top: 3px;
-}
-
 .custom-row {
   display: flex;
   gap: 10px;

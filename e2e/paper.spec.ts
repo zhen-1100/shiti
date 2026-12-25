@@ -49,7 +49,6 @@ test('纸页跳题、背题和断点续做不重复判分', async ({ page }) => 
   await expect(page.locator('.detail')).toContainText('背题模式')
   await clickButton(page, '答题')
   await page.locator('.choices button').nth(2).click()
-  await page.locator('.choices button').nth(0).click()
   await clickButton(page, '确认答案')
   await expect(page.locator('.detail')).toContainText('答对了')
 
@@ -58,7 +57,7 @@ test('纸页跳题、背题和断点续做不重复判分', async ({ page }) => 
   await expect(page.getByText(/已答 1\/4/)).toBeVisible()
   await page.getByText('继续上次答题').click()
   await expect(page.locator('.paper-pager b')).toHaveText('1 / 4')
-  await page.locator('.choices button').nth(1).click()
+  await page.locator('.choices button').nth(3).click()
   await clickButton(page, '确认答案')
   await expect(page.locator('.detail')).toContainText('答对了')
 
@@ -67,10 +66,10 @@ test('纸页跳题、背题和断点续做不重复判分', async ({ page }) => 
   await expect(page.locator('.choices button').first()).toBeDisabled()
   await clickButton(page, '下一题')
   await expect(page.locator('.paper-pager b')).toHaveText('2 / 4')
-  await page.locator('.choices button').nth(0).click()
+  await page.locator('.choices button').nth(1).click()
   await clickButton(page, '确认答案')
   await clickButton(page, '下一题')
-  await page.locator('.choices button').nth(2).click()
+  await page.locator('.choices button').nth(1).click()
   await clickButton(page, '确认答案')
   await clickButton(page, '查看结果')
   await expect(page.locator('.result-view')).toContainText('答对 4 题')
@@ -113,11 +112,11 @@ for (const [paletteId, btn, soft] of [
     await registerAndEnter(page)
     await clickButton(page, '立即开始')
 
-    // 练习模式：第 1 题答对（正确 B），第 2 题答错（正确 A，故意选 B），第 3 题只选不交，第 4 题不答。
-    await page.locator('.choices button').nth(1).click()
+    // 练习模式：第 1 题答对（2026 年第 1 题，正确 D），第 2 题答错（正确 B，故意选 A），第 3 题只选不交，第 4 题不答。
+    await page.locator('.choices button').nth(3).click()
     await clickButton(page, '确认答案')
     await clickButton(page, '下一题')
-    await page.locator('.choices button').nth(1).click()
+    await page.locator('.choices button').nth(0).click()
     await clickButton(page, '确认答案')
     await clickButton(page, '下一题')
     await page.locator('.choices button').nth(0).click()

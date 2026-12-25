@@ -101,5 +101,5 @@ test('恢复前拒绝无效记录和格式错误的题库', () => {
   assert.ok(backup.safeParse(data).success)
   assert.ok(!backup.safeParse({ ...data, bookmarks: ['__proto__'] }).success)
   assert.ok(!backup.safeParse({ ...data, imported: [{ id: 'test' }] }).success)
-  assert.ok(backup.safeParse({ ...data, removed: ['ecg-1'] }).success)
+  assert.ok(backup.safeParse({ ...data, removed: ['306-2026-1'] }).success)
 })

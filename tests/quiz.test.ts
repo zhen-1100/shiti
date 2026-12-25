@@ -1,10 +1,9 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { grade, record } from '../src/quiz.ts'
-import { banks } from '../src/banks.ts'
+import { sampleQuestions as questions } from './fixture.ts'
 
-const questions = banks.flatMap((bank) => bank.questions)
-test('每道样题都有独立编号、有效选项与解析', () => {
+test('每道测试题都有独立编号、有效选项与解析', () => {
   assert.equal(questions.length, new Set(questions.map((q) => q.id)).size)
   for (const q of questions) {
     assert.ok(q.correct.every((i) => q.choices[i]))

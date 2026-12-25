@@ -1,4 +1,4 @@
-import type { Bank } from './banks'
+import type { Bank } from './bank'
 import type { Question } from './quiz'
 import { chapterIndex, type Chapter } from './topics'
 
@@ -47,7 +47,7 @@ const requiresImage = new Set([
 ])
 
 const annual = Object.values(
-  import.meta.glob<Bank[]>('./local/[0-9]*.json', { eager: true, import: 'default' }),
+  import.meta.glob<Bank[]>('./local/[0-9]*.json*', { eager: true, import: 'default' }),
 ).flat()
 const grouped = new Map<number, Question[]>()
 for (const q of [...annual.flatMap((b) => b.questions), ...guide.extra]) {
@@ -90,7 +90,7 @@ for (const q of examBanks.flatMap((b) => b.questions)) {
 }
 for (const list of byYear.values()) list.sort((a, b) => a.number! - b.number!)
 const mapping = Object.values(
-  import.meta.glob<Chapter[]>('./local/topics.json', { eager: true, import: 'default' }),
+  import.meta.glob<Chapter[]>('./local/topics.json*', { eager: true, import: 'default' }),
 ).flat()
 for (const row of review?.topics ?? []) {
   const chapter = mapping.find((c) => c.subject === row.subject && c.name === row.name)

@@ -8,7 +8,7 @@
 
 [下载最新版本](https://github.com/zhen-1100/shiti/releases/latest) · [全部版本与更新日志](https://github.com/zhen-1100/shiti/releases) · [常见问题](#常见问题) · [源码与开发](#源码与开发)
 
-> **关于旧版项目**：早期原型 `kaoyan-306-medical-quiz`（2026 年 7 月）已停止维护，不再更新。**拾题（本仓库）是它的后续更新版本**：界面与交互重新设计，题库重新整理、校对，题型标签、年度分卷与解析更完整准确；完整题库随安装包分发。新用户请直接下载本仓库的最新版本。
+> **关于旧版项目**：早期原型 `kaoyan-306-medical-quiz`（2026 年 7 月）已停止维护，不再更新。**拾题（本仓库）是它的后续更新版本**：界面与交互重新设计，题库重新整理、校对，题型标签、年度分卷与解析更完整准确；完整题库已随本仓库与安装包提供。新用户请直接下载本仓库的最新版本。
 
 <img src="docs/screenshots/home.png" alt="拾题首页" width="300">
 
@@ -64,7 +64,7 @@
 | **答题卡** | **成绩报告（含 300 分总分）** | |
 | <img src="docs/screenshots/card.png" width="220" alt="答题卡"> | <img src="docs/screenshots/result.png" width="220" alt="成绩报告"> | |
 
-> 截图来自 0.8 版安装包（内置完整题库）；源码 clone 后只有 8 道样题，界面与截图一致。
+> 截图来自 0.8 版安装包；仓库已包含同一套完整题库，clone 后界面与截图一致。
 
 ---
 
@@ -146,22 +146,22 @@
 - **备份文件**：明文 JSON，请妥善保管。
 - **应用更新**：安装包校验 SHA-256 后才安装。
 - **权限**：仅使用「网络」（AI 答疑与检查更新）和「安装未知应用」（应用内更新）。
-- 仓库不包含年度试卷原件、私人复核资料、账号信息、真实 API Key 或签名凭证；`src/local/`、`private/`、`.local/`、`*.apk` 等均被忽略。
+- 仓库包含 gzip 压缩后的题库数据（`src/local/*.json.gz`）和题图，不包含年度试卷原件 PDF/DOCX、私人复核资料、账号信息、真实 API Key 或签名凭证；`public/papers/`、`private/`、`.local/`、`*.apk` 等均被忽略。
 
 ---
 
 # 源码与开发
 
-这是拾题的**源码仓库**：Vue 3 + Capacitor 写的安卓离线刷题 App，代码可读、可改、可自己打包；刷题数据全部保存在本机。安装包与更新日志也发布在本仓库的 [Releases](https://github.com/zhen-1100/shiti/releases) 页面。
+这是拾题的**源码仓库**：Vue 3 + Capacitor 写的安卓离线刷题 App，代码可读、可改、可自己打包；刷题数据全部保存在本机。完整题库（39 套 6,416 题）也在仓库里，安装包与更新日志发布在本仓库的 [Releases](https://github.com/zhen-1100/shiti/releases) 页面。
 
 ## 仓库里有什么，没有什么
 
 | | 内容 |
 |---|---|
-| **有** | 完整前端源码（Vue 3 + TypeScript）、Capacitor 安卓壳、38 条单元测试、45 条端到端测试、构建/签名/发布脚本、8 道原创样题、开发文档 |
-| **没有** | 6,416 道完整真题题库（只随 APK 分发）、原卷 PDF/DOCX、私人复核资料、API Key、签名证书 |
+| **有** | 完整前端源码（Vue 3 + TypeScript）、Capacitor 安卓壳、38 条单元测试、45 条端到端测试、构建/签名/发布脚本、6,416 道真题题库（`src/local/1994-2026.json.gz`）、考点索引与题图、开发文档 |
+| **没有** | 原卷 PDF/DOCX、私人复核资料、API Key、签名证书 |
 
-> 源码只自带 8 道原创样题（4 道心电图 + 4 道 SQL），用来跑通界面和测试。clone 后看不到历年真题是正常的；完整题库由本机资料整理后只打包进 APK，不提交到仓库。医学样题仅用于演示，知识点参考 [NCBI Bookshelf 的心电图基础章节](https://www.ncbi.nlm.nih.gov/sites/books/NBK594493/)。
+> 题库随源码放在 [`src/local/`](src/local/)：`1994-2026.json.gz` 是 gzip 压缩的 39 套 6,416 道真题（构建时自动解压，无需额外依赖），`topics.json.gz` 是考点索引，`figures/` 是 5 张题图。clone 后运行网页版就能直接刷全部年份。单元测试使用 `tests/fixture.ts` 里截取的 4 道真题作为夹具。
 
 ---
 
@@ -176,7 +176,7 @@ npm ci
 npm run dev
 ```
 
-打开终端显示的本地地址，注册一个本机账号，进入「刷题」即可试做 8 道样题。生产构建用 `npm run build`，输出在 `dist/`。
+打开终端显示的本地地址，注册一个本机账号，进入「刷题」即可看到 39 套历年真题并开始练习。生产构建用 `npm run build`，输出在 `dist/`。
 
 **注册后可以这样试：** 点首页的「立即开始」，故意答错第一题并收藏，再打开错题本把它做对，回到首页后待复习数量会减少、收藏仍在、正确率会保留两次作答的数据。
 
@@ -191,7 +191,7 @@ npm run test:e2e
 ```
 
 - `npm test`：38 条单元测试，覆盖认证、判分、计分、题库格式、主题等。
-- `npm run test:e2e`：45 条 Playwright 测试，覆盖注册登录、练习/模考、答题卡配色、300 分总分、导题、备份、更新、夜间模式等。没有本机年度题库时，依赖真题的用例会自动跳过。
+- `npm run test:e2e`：45 条 Playwright 测试，覆盖注册登录、练习/模考、答题卡配色、300 分总分、导题、备份、更新、夜间模式等。仓库已自带年度题库，依赖真题的用例会直接运行；删掉 `src/local/` 时会自动跳过。
 - Windows 已安装 Edge 时，可在 PowerShell 里设置 `$env:TEST_BROWSER="msedge"`，跳过安装 Chromium。
 
 ### 3. 打安卓安装包
@@ -223,7 +223,7 @@ Set-Location android
 | [`src/tutor.ts`](src/tutor.ts) · [`src/tutor/`](src/tutor/) | AI 答疑路由、题库检索与 Markdown 渲染 |
 | [`src/importBank.ts`](src/importBank.ts) · [`src/documents.ts`](src/documents.ts) · [`src/ocr.ts`](src/ocr.ts) | 自定义导题、文档解析与 OCR |
 | [`src/update.ts`](src/update.ts) | 应用内更新检查与校验 |
-| [`src/banks.ts`](src/banks.ts) | 8 道原创样题 |
+| [`src/local/`](src/local/) | 39 套 6,416 道真题题库（`1994-2026.json.gz`）、考点索引 `topics.json.gz`、5 张题图 `figures/` |
 | [`android/`](android/) | Capacitor 安卓工程与原生插件（AppUpdate、ApiVault、AnswerStream 等） |
 | [`e2e/`](e2e/) · [`tests/`](tests/) | 端到端测试与单元测试 |
 | [`scripts/`](scripts/) | 题库整理、APK 校验、签名与发布脚本 |
@@ -272,7 +272,15 @@ flowchart TD
 
 ## 题库与年度资料
 
-完整年度题库不随源码分发。`src/local/`、`public/papers/`、`dist/`、APK 都被 `.gitignore` 忽略。本机有原卷资料时，可在安装 pypdfium2、numpy、Pillow 的 Python 环境中运行以下脚本生成：
+整理后的年度题库随源码提供，放在 [`src/local/`](src/local/)：
+
+- [`1994-2026.json.gz`](src/local/1994-2026.json.gz)：gzip 压缩的 39 套、6,416 道真题（约 2.1 MB，解压后约 6.9 MB JSON），每套包含 `id`、`name`、`topic` 和 `questions`；每题包含题干、选项、正确选项、解析、提示、题型和考点链接。
+- [`topics.json.gz`](src/local/topics.json.gz)：考点索引（约 20 KB），按学科和章节组织题目编号。
+- [`figures/`](src/local/figures/)：5 张题图（心电图、影像等），已压缩到手机屏宽。
+
+**只想拿题库数据？** 下载 [`src/local/1994-2026.json.gz`](https://github.com/zhen-1100/shiti/raw/main/src/local/1994-2026.json.gz) 后解压即可（`gzip -d 1994-2026.json.gz`，Windows 可用 7-Zip 或 `tar -xzf`），得到 `1994-2026.json`，格式见上。
+
+`public/papers/` 里的原卷 PDF、`dist/`、APK 都被 `.gitignore` 忽略，不随仓库提供。本机有原卷资料时，可在安装 pypdfium2、numpy、Pillow 的 Python 环境中运行以下脚本重新生成题库与索引：
 
 ```powershell
 python scripts/annual.py "真题目录"
@@ -284,7 +292,7 @@ python scripts/report.py
 
 - 复核脚本还需要私有的 `.local/audit` 离线资料；未配备这些文件时不能重新生成复核决策。
 - 题目身份由「306 + 年份 + 原题号」确定；遇到同年重复编号先核对版本，2007 年基础类和临床类分别追加分卷标识。
-- 考点索引 `src/local/topics.json` 可选，每项包含 `subject`、`name` 和 `ids`，分别表示学科、章节、按练习顺序排列的题目编号。
+- 考点索引 `src/local/topics.json.gz` 可选，每项包含 `subject`、`name` 和 `ids`，分别表示学科、章节、按练习顺序排列的题目编号。
 - 年度题库覆盖 1988–2026 年共 39 套、6,416 题：2017–2026 每年 165 题（A 115 / B 20 / X 30），2008–2016 每年 180 题，更早年份题量不等。
 - 300 分制计分规则：1–40 题与 116–135 题每题 1.5 分，41–115 题与 136–165 题每题 2 分，全卷 165 题满分 300 分；答错与未答不计分。只有从「刷题 → 历年真题」年份入口进入的 2017 年及以后整卷才显示总分。
 
@@ -337,9 +345,9 @@ Set-Location ..
 
 ## 开发常见问题
 
-- **clone 后为什么只有 8 道题？** 完整年度题库不随源码分发，只随 APK 提供；源码用 8 道原创样题跑通界面和测试。
+- **clone 后就有完整题库吗？** 有。`src/local/` 已包含 39 套 6,416 题（`.json.gz`，构建时自动解压）；单元测试使用 `tests/fixture.ts` 里截取的 4 道真题。
 - **`npm run test:e2e` 报缺少浏览器？** 运行 `npx playwright install chromium`；Windows 已装 Edge 时设置 `TEST_BROWSER=msedge` 即可。
-- **为什么有些测试被跳过？** 依赖 `src/local/` 年度题库的用例在缺少本机资料时会自动跳过。
+- **为什么有些测试被跳过？** 依赖 `src/local/` 年度题库的用例在缺少题库时会自动跳过；仓库已自带题库，正常不会跳过。
 - **网页版能长期使用吗？** 可以 `npm run dev`，或 `npm run build` 后把 `dist/` 部署为静态站点；浏览器端调用模型接口需要服务商允许跨域。
 - **安卓构建失败？** 检查 JDK 21、Android SDK Platform 36、Build Tools 36.0.0 以及 `JAVA_HOME`、`ANDROID_HOME`；首次构建需要联网下载 Gradle 依赖。
 - **怎么参与开发？** 见 [CONTRIBUTING.md](CONTRIBUTING.md)。
@@ -350,4 +358,5 @@ Set-Location ..
 
 - 拾题原创代码采用 [MIT License](LICENSE)，署名 zhen-1100。使用、修改和分发时请保留版权与许可声明。
 - 题库、试卷、题图和第三方材料不在本项目 MIT 授权范围内。第三方题目、图像、语言数据和依赖各自保留原有权利，项目源码许可不涵盖这些材料。
+- 题库为整理后的回忆版真题，仅供个人学习备考使用，请勿用于商业用途；如权利人认为内容不妥，可通过 [Issues](https://github.com/zhen-1100/shiti/issues) 告知，我们会尽快处理。
 - 依赖版本见 [package-lock.json](package-lock.json)，主要依赖与许可见 [第三方说明](THIRD_PARTY.md)。

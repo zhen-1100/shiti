@@ -1,9 +1,9 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { chapterIndex } from '../src/topics.ts'
-import { banks } from '../src/banks.ts'
+import { sampleQuestions } from './fixture.ts'
 test('跨章节共用年度题，同一章不重复，学科总数去重', () => {
-  const q = banks[0].questions[0]
+  const q = sampleQuestions[0]
   const [first] = chapterIndex(new Map([[q.id, q]]), [
     { subject: '生理学', name: '第一章', ids: [q.id, q.id, 'missing'] },
     { subject: '生理学', name: '第二章', ids: [q.id] },

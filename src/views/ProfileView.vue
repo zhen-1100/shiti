@@ -24,7 +24,7 @@ import { currentUser, saveUserProfile, signOut, deleteCurrentAccount } from '../
 import { avatarIcons, loadAvatarFile } from '../auth/avatar'
 import { daysUntil, streak, reviewPlan, duration } from '../study'
 import { questionSubject } from '../topics'
-import type { Bank } from '../banks'
+import type { Bank } from '../bank'
 import type { Question, RecordEntry } from '../quiz'
 import { paletteList, paletteMeta } from '../palettes'
 import { activePalette } from '../paletteState'

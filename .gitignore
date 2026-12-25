@@ -19,10 +19,12 @@ private/
 *.pdf
 *.docx
 *.jpg
+!/src/local/figures/306-2010-96.jpg
+!/src/local/figures/306-2026-42.jpg
 .DS_Store
 .idea/
 .vscode/
-/src/local/
+/src/local/reader.json
 __pycache__/
 *.pyc
 /public/papers/

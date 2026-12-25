@@ -1,4 +1,4 @@
-import type { Bank } from './banks'
+import type { Bank } from './bank'
 import type { Question } from './quiz'
 import { formatBank } from './formatBank.ts'
 

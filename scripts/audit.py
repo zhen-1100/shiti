@@ -6,17 +6,13 @@ from pathlib import Path
 
 from locate import label_years, restore_paper_items
 from annual import get_keys, FOOTER
-from chapters import parse, dump, LOCAL, ROOT, CACHE
+from chapters import parse, dump, load, LOCAL, ROOT, CACHE
 from compare_2024 import extract
 from render_papers import sources
 import green_keys
 
 AUDIT=ROOT/'.local/audit'
 ALPHA='ABCDE'
-
-
-def load(p):
-    return json.loads(p.read_text(encoding='utf8'))
 
 
 def norm(value):
@@ -83,7 +79,7 @@ def get_data():
         for q in parse(lines,review=True):
             q['path']=p
             docs[q['id']].append(q)
-    annual={q['id']:q for f in LOCAL.glob('[0-9]*.json') for b in load(f) for q in b['questions']}
+    annual={q['id']:q for f in LOCAL.glob('[0-9]*.json.gz') for b in load(f) for q in b['questions']}
     guide=load(LOCAL/'guide.json')
     base={**annual,**{q['id']:q for q in guide['extra']}}
     return docs,annual,base,guide
@@ -258,7 +254,7 @@ def summarize():
         '2026-60':'第8篇第55章 泌尿、男生殖系统肿瘤',
         '2026-34':'第9章 心血管系统疾病','2026-7':'第2章 细胞的基本功能'
     }
-    chapter_rows=load(LOCAL/'topics.json')
+    chapter_rows=load(LOCAL/'topics.json.gz')
     for code,chapter in placements.items():
         uid='306-'+code
         if uid not in rows or uid in hold:continue

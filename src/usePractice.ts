@@ -1,7 +1,7 @@
 import { examBanks } from './papers'
 import { currentUser, scope } from './auth/session'
 import { computed, onMounted, onUnmounted, shallowRef, ref } from 'vue'
-import { banks, type Bank } from './banks'
+import type { Bank } from './bank'
 import { grade, type Question, type RecordEntry } from './quiz'
 import {
   addBank,
@@ -35,7 +35,7 @@ export function usePractice() {
   const marks = ref<string[]>([])
   const removedWrong = ref<string[]>([])
   const removedSet = computed(() => new Set(removedWrong.value))
-  const groups = shallowRef<Bank[]>([...banks, ...examBanks])
+  const groups = shallowRef<Bank[]>([...examBanks])
   const all = computed(() => groups.value.flatMap((b) => b.questions))
   const indexed = computed(() => new Map(all.value.map((q) => [q.id, q])))
   const elapsed = ref(Number(localStorage.getItem(scope + 'elapsed')) || 0)

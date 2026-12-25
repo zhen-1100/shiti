@@ -39,21 +39,6 @@ const verdict = computed(() => {
   <p v-if="current.context" class="context">{{ current.context }}</p>
   <h1>{{ current.stem }}</h1>
   <QuestionFigure v-if="current.figure" :key="current.id" :url="current.figure" />
-  <svg
-    v-if="current.id === 'ecg-1'"
-    class="trace"
-    viewBox="0 0 328 68"
-    role="img"
-    aria-label="两个心动周期示意"
-  >
-    <path
-      d="M0 40H19 Q25 27 32 40H47L50 44L55 6L60 57L64 40H84C96 40 97 24 107 24S118 40 132 40H183Q189 27 196 40H211L214 44L219 6L224 57L228 40H248C260 40 261 24 271 24S282 40 296 40H328"
-      fill="none"
-      stroke="currentColor"
-      stroke-width="1.8"
-      stroke-linejoin="round"
-    />
-  </svg>
   <div class="choices">
     <button
       v-for="(choice, i) in current.choices"

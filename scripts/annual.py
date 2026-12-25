@@ -1,5 +1,6 @@
 """Build yearly practice sets from the local PDF collection; unresolved items require review."""
 from collections import Counter
+import gzip
 import json
 from pathlib import Path
 import re
@@ -100,7 +101,8 @@ def build(base):
         print(year,len(questions),flush=True)
         if questions:
             banks.append(dict(id=f'exam-{year}',name=f'{year} 年真题',topic='306 西医综合',questions=questions))
-    (ROOT/'src/local/1994-2026.json').write_text(json.dumps(banks,ensure_ascii=False),encoding='utf8')
+    payload = json.dumps(banks, ensure_ascii=False, separators=(',', ':')).encode('utf8')
+    (ROOT/'src/local/1994-2026.json.gz').write_bytes(gzip.compress(payload, compresslevel=9, mtime=0))
 
 if __name__=='__main__':
     build(Path(sys.argv[1]))

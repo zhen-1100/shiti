@@ -9,6 +9,16 @@ export default defineConfig({
   plugins: [
     vue(),
     {
+      // 题库与考点索引以 .json.gz 随源码保存，构建时解压为普通模块；浏览器端不需要解压库。
+      name: 'gzip-json',
+      enforce: 'pre',
+      load(id) {
+        const file = id.split('?')[0]
+        if (!file.endsWith('.json.gz')) return
+        return 'export default ' + gunzipSync(readFileSync(file)).toString('utf8')
+      },
+    },
+    {
       name: 'offline-ocr',
       configureServer(server) {
         server.middlewares.use((req, res, next) => {

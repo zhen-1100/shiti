@@ -1,7 +1,7 @@
 import type { Backup } from './backup'
 import { currentUser, scope, accountDbName } from './auth/session'
 import { openDB, type DBSchema, type IDBPDatabase, type IDBPTransaction } from 'idb'
-import type { Bank } from './banks'
+import type { Bank } from './bank'
 import { record, type Question, type RecordEntry } from './quiz'
 import { dayKey, type Draft, type StudyDay } from './study'
 import type { ChatTurn } from './model'

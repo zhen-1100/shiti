@@ -2,6 +2,7 @@
 from collections import Counter, defaultdict
 from difflib import SequenceMatcher
 from pathlib import Path
+import gzip
 import json
 import re
 import sys
@@ -13,9 +14,20 @@ LOCAL = ROOT / 'src/local'
 CACHE = ROOT / '.local/chapters.json'
 
 
+def load(path):
+    if str(path).endswith('.gz'):
+        with gzip.open(path, 'rt', encoding='utf8') as f:
+            return json.load(f)
+    return json.loads(path.read_text(encoding='utf8'))
+
+
 def dump(path, data):
     path.parent.mkdir(exist_ok=True, parents=True)
-    path.write_text(json.dumps(data, ensure_ascii=False, separators=(',', ':')), encoding='utf8')
+    text = json.dumps(data, ensure_ascii=False, separators=(',', ':')).encode('utf8')
+    if str(path).endswith('.gz'):
+        path.write_bytes(gzip.compress(text, compresslevel=9, mtime=0))
+    else:
+        path.write_bytes(text)
 
 
 def read(base):
@@ -95,8 +107,8 @@ def build(docs):
             subject='人文精神'
         for q in parse(lines):
             entries[q['id']].append((q,(subject,chapter,section,topic[:-5])))
-    annual = {q['id']:q for file in LOCAL.glob('[0-9]*.json')
-              for bank in json.loads(file.read_text(encoding='utf8')) for q in bank['questions']}
+    annual = {q['id']:q for file in LOCAL.glob('[0-9]*.json.gz')
+              for bank in load(file) for q in bank['questions']}
     extra,notes,blocked,skipped = [],{},[],[]
     chapters = defaultdict(dict)
     for uid,items in entries.items():
@@ -130,7 +142,7 @@ def build(docs):
     rows=[dict(subject=s,name=c,ids=list(chapters[s,c]))
           for s,c in sorted(chapters,key=lambda k:natural('/'.join(k)))]
     dump(LOCAL/'guide.json',dict(extra=extra,notes=notes,blocked=blocked))
-    dump(LOCAL/'topics.json',rows)
+    dump(LOCAL/'topics.json.gz',rows)
     dump(ROOT/'.local/guide-audit.json',dict(blocked=blocked,skipped=skipped))
     print('paths',len(paths),'ids',len(entries),'annual',len(annual),'extra',len(extra),
           'matched',len(notes)-len(extra),'blocked',len(blocked),'unmatched',len(skipped))

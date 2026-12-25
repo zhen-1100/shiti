@@ -16,13 +16,13 @@ test('答错、收藏、刷新、错题重练和移出错题本', async ({ page 
   await expect(page.locator('.paper-actions .tool-icon')).toHaveCount(1)
   await page.screenshot({ path: '.local/practice.png', fullPage: false })
   await button('收藏本题').click()
-  await button('A P 波').click()
+  await button('A 血糖升高导致胰岛素分泌增加').click()
   await button('确认答案').click()
   await expect(page.getByRole('status')).toContainText('回答有误')
   await page.reload()
   await expect(button('错题复习')).toContainText('1')
   await button('错题复习').click()
-  await button('B QRS 波群').click()
+  await button('D 婴儿吮吸母亲乳头导致乳腺分泌乳汁').click()
   await button('确认答案').click()
   await expect(page.getByRole('status')).toContainText('答对了')
   await button('查看结果').click()
@@ -40,11 +40,12 @@ test('答错、收藏、刷新、错题重练和移出错题本', async ({ page 
   await expect(page.locator('.list')).toContainText('共 0 道')
 })
 
-test('窄屏完整练习与多选并生成成绩报告', async ({ page }) => {
+test('窄屏完整练习并生成成绩报告', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 680 })
   await registerAndEnter(page)
   await clickButton(page, '立即开始')
-  for (const indexes of [[1], [0], [2], [2, 0]]) {
+  // 每日推荐前 4 题：2026 年第 1–4 题，正确答案依次为 D、B、B、C。
+  for (const indexes of [[3], [1], [1], [2]]) {
     for (const index of indexes) await page.locator('.choices button').nth(index).click()
     await clickButton(page, '确认答案')
     await expect(page.getByRole('status')).toContainText('答对了')
@@ -55,17 +56,18 @@ test('窄屏完整练习与多选并生成成绩报告', async ({ page }) => {
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320)
 })
 
-test('桌面 SQL 共用题干与判断题（首账号继承游客收藏）', async ({ page }) => {
+test('桌面宽屏练习：B 型与 X 型多选（首账号继承游客收藏）', async ({ page }) => {
   await page.setViewportSize({ width: 1366, height: 768 })
   await seedLegacyGuestDb(page, {
-    bookmarks: ['sql-1', 'sql-2', 'sql-3', 'sql-4'],
+    bookmarks: ['306-2026-1', '306-2026-2', '306-2026-116', '306-2026-153'],
   })
   await registerAndEnter(page)
   await page.locator('nav.tab-bar').getByText('收藏').click()
   await expect(page.locator('.q-card')).toHaveCount(4)
   await clickButton(page, '全部练习')
-  for (const index of [2, 2, 1, 1]) {
-    await page.locator('.choices button').nth(index).click()
+  // 收藏按题库顺序展示：2026-1（D）、2026-2（B）、2026-116（B 型，A）、2026-153（X 型，A、C）。
+  for (const indexes of [[3], [1], [0], [0, 2]]) {
+    for (const index of indexes) await page.locator('.choices button').nth(index).click()
     await clickButton(page, '确认答案')
     await expect(page.getByRole('status')).toContainText('答对了')
     await page.locator('.exercise .paper-actions > .primary').click()
@@ -103,7 +105,7 @@ test('倒计时、跨月日历、主题与断点续答', async ({ page }) => {
   await expect(page.locator('.paper-pager b')).toHaveText('2 / 4')
 })
 
-test('考点顺序只展示六科，样题和自定义空状态不混入', async ({ page }) => {
+test('考点顺序只展示六科，自定义库与空状态不混入', async ({ page }) => {
   await page.setViewportSize({ width: 679, height: 721 })
   await registerAndEnter(page)
   await page.locator('nav.tab-bar').getByText('刷题').click()
@@ -111,7 +113,6 @@ test('考点顺序只展示六科，样题和自定义空状态不混入', async
   const bank = page.locator('.bank-screen')
   await expect(bank.locator('summary')).toHaveCount(6)
   await expect(bank.locator('.banks, .empty-custom')).toHaveCount(0)
-  await expect(bank).not.toContainText(/原创样题|心脏的电活动|SQL 查询与统计/)
   await page.getByText('自定义', { exact: true }).click()
   await expect(bank.locator('.empty-custom')).toBeVisible()
   await page.getByText('考点顺序').click()
@@ -122,13 +123,6 @@ test('年份入口与本机导题', async ({ page }) => {
   await registerAndEnter(page)
   await page.locator('nav.tab-bar').getByText('刷题').click()
   if (existsSync('src/local/2024.json')) await expect(page.locator('.years button')).toHaveCount(39)
-  else {
-    await expect(page.locator('.years button')).toHaveCount(0)
-    await expect(page.locator('.demo-shelf .panel')).toHaveCount(2)
-    await page.locator('.demo-shelf .panel').first().click()
-    await expect(page.locator('.choices')).toBeVisible()
-    await page.locator('.back').click()
-  }
   await expect(page.getByText('更早年份')).toHaveCount(0)
   await page.screenshot({ path: '.local/bank.png' })
 
@@ -148,8 +142,8 @@ test('年份入口与本机导题', async ({ page }) => {
 
 test('旧版 v1 游客库自动升级并完整继承给首个注册账号', async ({ page }) => {
   await seedLegacyGuestDb(page, {
-    results: [{ id: 'ecg-1', attempts: 3, passes: 2, lastCorrect: false, at: Date.now() }],
-    bookmarks: ['ecg-1'],
+    results: [{ id: '306-2026-1', attempts: 3, passes: 2, lastCorrect: false, at: Date.now() }],
+    bookmarks: ['306-2026-1'],
   })
   await registerAndEnter(page)
   await expect(page.locator('.metrics')).toContainText('67%')

@@ -21,11 +21,11 @@ test('模考自由改选、答题卡只显示已选/未答、交卷生成报告�
   await page.locator('.grading-bar').getByRole('button', { name: '模考', exact: true }).click()
   await expect(page.locator('.grading-bar')).toContainText('交卷后统一出答案')
 
-  // 第 1 题选错（正确为 B，选 A），第 2 题选对（正确为 A），第 3、4 题不答。
+  // 第 1 题选错（2026 年第 1 题，正确为 D，选 A），第 2 题选对（正确为 B），第 3、4 题不答。
   await page.locator('.choices button').nth(0).click()
   await clickButton(page, '下一题')
   await expect(page.locator('.detail')).toHaveCount(0)
-  await page.locator('.choices button').nth(0).click()
+  await page.locator('.choices button').nth(1).click()
   await clickButton(page, '下一题')
 
   await clickButton(page, '答题卡')
@@ -60,7 +60,7 @@ test('模考自由改选、答题卡只显示已选/未答、交卷生成报告�
 })
 
 test('错题学科筛选、手动移除与原题手动移除确认弹窗样式', async ({ page }) => {
-  test.skip(!existsSync('src/local/topics.json'), '需要本机章节索引')
+  test.skip(!existsSync('src/local/topics.json.gz'), '需要本机章节索引')
   await page.setViewportSize({ width: 390, height: 844 })
   await registerAndEnter(page)
   await clickButton(page, '刷题')
