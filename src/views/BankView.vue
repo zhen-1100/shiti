@@ -7,6 +7,7 @@ import { subjects, byYear } from '../papers'
 import { banks } from '../banks'
 import type { Bank } from '../banks'
 import { questionTypeLabel, type RecordEntry, type Question } from '../quiz'
+import type { StartOptions } from '../usePractice'
 import {
   parseBank,
   parseBankAuto,
@@ -21,7 +22,9 @@ const props = defineProps<{
   removeBank: (b: Bank) => Promise<void>
   add: (b: Bank) => Promise<void>
 }>()
-const emit = defineEmits<{ start: [title: string, list: Question[]] }>()
+const emit = defineEmits<{
+  start: [title: string, list: Question[], options?: StartOptions]
+}>()
 const mode = ref<'exam' | 'upload'>('exam')
 const filters = ['历年真题', '考点顺序', '自定义'] as const
 const filter = ref<(typeof filters)[number]>('历年真题')
@@ -222,7 +225,7 @@ async function store() {
       <YearShelf
         v-else-if="filter === '历年真题'"
         :records="records"
-        @start="(name, list) => emit('start', name, list)"
+        @start="(name, list, options) => emit('start', name, list, options)"
       />
       <div v-else>
         <template v-if="filter === '考点顺序'">

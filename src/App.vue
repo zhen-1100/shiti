@@ -42,6 +42,7 @@ const {
   warning,
   active,
   heading,
+  annualYear,
   position,
   pages,
   reading,
@@ -295,7 +296,7 @@ onUnmounted(() => {
         :report="report"
         :grading="reportGrading"
         @redo="(qs) => startPractice('错题重做', qs)"
-        @restart="startPractice(heading, active)"
+        @restart="startPractice(heading, active, { annual: annualYear })"
         @leave="leaveToOrigin"
         @review="viewReview"
       />

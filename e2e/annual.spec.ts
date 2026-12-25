@@ -220,3 +220,60 @@ test('答题页显示题型标签，A/B/X 三种题型分别正确', async ({ pa
     await page.getByText('考点顺序').click()
   }
 })
+
+test('年份入口整卷交卷后显示总分/300分，其他入口与更早年份不显示', async ({ page }) => {
+  test.skip(!existsSync('src/local/2024.json'), '需要本机年度真题')
+  await registerAndEnter(page)
+  await page.getByText('刷题', { exact: true }).click()
+
+  // 年份入口进入 2024 年整卷，模考交卷：答对第 1、2 题（各 1.5 分），第 3 题答错。
+  await page.locator('.years button').filter({ hasText: '2024' }).click()
+  await page.locator('.grading-bar').getByRole('button', { name: '模考', exact: true }).click()
+  await page.locator('.choices button').nth(2).click()
+  await clickButton(page, '下一题')
+  await page.locator('.choices button').nth(0).click()
+  await clickButton(page, '下一题')
+  await page.locator('.choices button').nth(0).click()
+  await clickButton(page, '答题卡')
+  await page.locator('.paper-dialog').getByRole('button', { name: '交卷', exact: true }).click()
+  await clickButton(page, '确认交卷')
+
+  const rate = page.locator('.result-rate')
+  await expect(rate).toBeVisible()
+  await expect(rate.locator('.score-total')).toHaveText('3')
+  await expect(rate).toContainText('/300分')
+  // 总分与百分比数字同号同尺寸，/300分 与 % 同尺寸。
+  const sizes = await rate.evaluate((el) => {
+    const strongs = [...el.querySelectorAll('strong')].map((n) => getComputedStyle(n).fontSize)
+    const spans = [...el.querySelectorAll('span')].map((n) => getComputedStyle(n).fontSize)
+    return { strongs, spans }
+  })
+  expect(new Set(sizes.strongs).size).toBe(1)
+  expect(new Set(sizes.spans).size).toBe(1)
+  await page.screenshot({ path: '.local/annual-score.png' })
+
+  // 考点顺序进入真题不显示总分。
+  await clickButton(page, '返回题库')
+  await page.getByText('考点顺序').click()
+  await page.getByLabel('搜索考点').fill('2024-1')
+  await page.locator('details button').first().click()
+  await page.locator('.grading-bar').getByRole('button', { name: '模考', exact: true }).click()
+  await page.locator('.choices button').nth(2).click()
+  await clickButton(page, '答题卡')
+  await page.locator('.paper-dialog').getByRole('button', { name: '交卷', exact: true }).click()
+  await clickButton(page, '确认交卷')
+  await expect(page.locator('.result-rate')).toBeVisible()
+  await expect(page.locator('.result-rate .score-total')).toHaveCount(0)
+
+  // 2016 年及以前的卷子不显示总分。
+  await clickButton(page, '返回题库')
+  await page.getByText('历年真题', { exact: true }).click()
+  await page.locator('.years button').filter({ hasText: '2016' }).click()
+  await page.locator('.grading-bar').getByRole('button', { name: '模考', exact: true }).click()
+  await page.locator('.choices button').first().click()
+  await clickButton(page, '答题卡')
+  await page.locator('.paper-dialog').getByRole('button', { name: '交卷', exact: true }).click()
+  await clickButton(page, '确认交卷')
+  await expect(page.locator('.result-rate')).toBeVisible()
+  await expect(page.locator('.result-rate .score-total')).toHaveCount(0)
+})

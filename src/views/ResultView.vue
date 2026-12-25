@@ -3,7 +3,7 @@ import { computed, ref } from 'vue'
 import { ChevronLeft, RotateCcw, ListChecks, BookOpen } from 'lucide-vue-next'
 import type { Question } from '../quiz'
 import type { SessionReport } from '../study'
-import { duration } from '../study'
+import { duration, ANNUAL_SCORE_FULL } from '../study'
 import { sourceTitle } from '../papers'
 
 const props = defineProps<{
@@ -32,6 +32,11 @@ const filtered = computed(() =>
   }),
 )
 const letters = 'ABCDEFG'
+// 总分按 0.5 分一档出现，整数时不带小数点。
+const scoreText = computed(() => {
+  const score = props.report.annualScore ?? 0
+  return Number.isInteger(score) ? String(score) : score.toFixed(1)
+})
 </script>
 
 <template>
@@ -48,6 +53,10 @@ const letters = 'ABCDEFG'
       <small>{{ heading }} · {{ grading === 'exam' ? '模考交卷' : '练习汇总' }}</small>
       <div class="result-rate">
         <strong>{{ report.rate }}</strong><span>%</span><em>正确率</em>
+        <template v-if="report.annualScore !== undefined">
+          <strong class="score-total">{{ scoreText }}</strong
+          ><span>/{{ ANNUAL_SCORE_FULL }}分</span>
+        </template>
       </div>
       <div class="result-bar"><i :style="{ width: report.rate + '%' }" /></div>
       <p>
@@ -176,6 +185,7 @@ const letters = 'ABCDEFG'
 .result-rate {
   display: flex;
   align-items: baseline;
+  flex-wrap: wrap;
   gap: 6px;
   margin: 12px 0 14px;
 }
@@ -191,6 +201,9 @@ const letters = 'ABCDEFG'
   font-size: 14px;
   margin-left: 8px;
   color: var(--deck-muted);
+}
+.result-rate .score-total {
+  margin-left: 18px;
 }
 .result-bar {
   height: 8px;

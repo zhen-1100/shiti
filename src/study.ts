@@ -15,6 +15,7 @@ export interface Draft {
   answered?: number
   reading?: boolean
   grading?: GradingMode
+  annual?: number
   legacyCount?: number
   legacyScore?: number
   title: string
@@ -79,12 +80,35 @@ export interface SessionReport {
   items: ReportItem[]
   types: TypeStat[]
   wrongQuestions: Question[]
+  // 仅年份入口的 2017 年及以后整卷才有值；其他练习为 undefined，报告页不显示总分。
+  annualScore?: number
+}
+
+// 2017 年起 306 真题按题号区间计分，满分 300：1–40 与 116–135 每题 1.5 分，41–115 与 136–165 每题 2 分。
+// 仅适用于 2017 年及以后的整卷（165 题）；更早的卷子题号与分值结构不同，不计分。
+export const ANNUAL_SCORE_MIN_YEAR = 2017
+export const ANNUAL_SCORE_FULL = 300
+
+export function annualPoint(number: number | undefined): number {
+  if (!number || number < 1 || number > 165) return 0
+  if (number <= 40) return 1.5
+  if (number <= 115) return 2
+  if (number <= 135) return 1.5
+  return 2
+}
+
+// 逐题累加答对题目的分值；未答与答错不计分。分母固定为 300，与实际作答题数无关。
+export function annualScore(items: ReportSource[]): number {
+  let total = 0
+  for (const item of items) if (item.result === true) total += annualPoint(item.q.number)
+  return total
 }
 
 export function buildReport(
   items: ReportSource[],
   seconds: number,
   legacyScore = 0,
+  annualYear?: number,
 ): SessionReport {
   const rows = items.map((item) => ({
     ...item,
@@ -121,6 +145,9 @@ export function buildReport(
     wrongQuestions: rows
       .filter((r) => !r.unanswered && !r.legacy && r.result === false)
       .map((r) => r.q),
+    ...(annualYear !== undefined && annualYear >= ANNUAL_SCORE_MIN_YEAR
+      ? { annualScore: annualScore(items) }
+      : {}),
   }
 }
 

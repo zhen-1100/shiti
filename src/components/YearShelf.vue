@@ -1,12 +1,16 @@
 <script setup lang="ts">
 import { byYear } from '../papers'
 import type { Question, RecordEntry } from '../quiz'
+import type { StartOptions } from '../usePractice'
 defineProps<{ records: Record<string, RecordEntry> }>()
-const emit = defineEmits<{ start: [name: string, questions: Question[]] }>()
+const emit = defineEmits<{
+  start: [name: string, questions: Question[], options?: StartOptions]
+}>()
 const years = [...byYear.keys()].filter((y) => byYear.get(y)?.length).sort((a, b) => b - a)
 function choose(year: number) {
   const questions = byYear.get(year)
-  if (questions?.length) emit('start', year + ' 年真题', questions)
+  // 只有从年份入口进入的整卷才带 annual 标记，报告页据此决定是否显示总分。
+  if (questions?.length) emit('start', year + ' 年真题', questions, { annual: year })
 }
 </script>
 <template>

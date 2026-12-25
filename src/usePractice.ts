@@ -26,6 +26,8 @@ import {
 export interface StartOptions {
   index?: number
   grading?: GradingMode
+  // 从年份入口进入的整卷年份；仅用于报告页决定是否显示 300 分制总分。
+  annual?: number
 }
 
 export function usePractice() {
@@ -92,6 +94,7 @@ export function usePractice() {
   const warning = ref('')
   const active = ref<Question[]>([])
   const heading = ref('')
+  const annualYear = ref<number | undefined>(undefined)
   const position = ref(0)
   const pages = ref<Record<string, PageState>>({})
   const reading = ref(false)
@@ -170,6 +173,7 @@ export function usePractice() {
               seconds: 0,
               picks: ids[0] === last.ids[last.index] ? last.picks : [],
               grading: last.grading,
+              annual: last.annual,
             }
         }
       }
@@ -187,6 +191,7 @@ export function usePractice() {
   function resetSession() {
     active.value = []
     heading.value = ''
+    annualYear.value = undefined
     position.value = 0
     pages.value = {}
     reading.value = false
@@ -199,6 +204,7 @@ export function usePractice() {
   function start(name: string, list: Question[], options: StartOptions = {}) {
     if (!list.length) return
     heading.value = name
+    annualYear.value = options.annual
     active.value = [...list]
     pages.value = {}
     seconds.value = legacyScore.value = legacyCount.value = 0
@@ -231,6 +237,7 @@ export function usePractice() {
       seconds: seconds.value,
       reading: reading.value,
       grading: grading.value,
+      annual: annualYear.value,
       legacyCount: legacyCount.value,
       legacyScore: legacyScore.value,
     }
@@ -271,7 +278,7 @@ export function usePractice() {
       return q ? [q] : []
     })
     if (!list.length) return
-    start(d.title, list)
+    start(d.title, list, { annual: d.annual })
     legacyCount.value = Math.min(list.length - 1, d.legacyCount ?? (d.pages ? 0 : d.index))
     legacyScore.value = d.legacyScore ?? (d.pages ? 0 : d.score)
     pages.value = d.pages
@@ -338,7 +345,7 @@ export function usePractice() {
           : (pages.value[q.id]?.result ?? null),
       legacy: i < legacyCount.value,
     }))
-    report.value = buildReport(items, seconds.value, legacyScore.value)
+    report.value = buildReport(items, seconds.value, legacyScore.value, annualYear.value)
     reportGrading.value = grading.value
     finished.value = true
     reviewOnly.value = false
@@ -493,6 +500,7 @@ export function usePractice() {
     warning,
     active,
     heading,
+    annualYear,
     position,
     correctCount: computed(
       () => legacyScore.value + Object.values(pages.value).filter((p) => p.result === true).length,
