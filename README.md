@@ -8,6 +8,8 @@
 
 [下载最新版本](https://github.com/zhen-1100/shiti/releases/latest) · [全部版本与更新日志](https://github.com/zhen-1100/shiti/releases) · [常见问题](#常见问题) · [源码与开发](#源码与开发)
 
+> **关于旧版项目**：早期原型 `kaoyan-306-medical-quiz`（2026 年 7 月）已停止维护，不再更新。**拾题（本仓库）是它的后续更新版本**：界面与交互重新设计，题库重新整理、校对，题型标签、年度分卷与解析更完整准确；完整题库随安装包分发。新用户请直接下载本仓库的最新版本。
+
 <img src="docs/screenshots/home.png" alt="拾题首页" width="300">
 
 ---
