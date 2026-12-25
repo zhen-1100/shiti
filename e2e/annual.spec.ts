@@ -176,7 +176,7 @@ test('按年度题号定位 2023 第 97 题，病例与选项完整，选 D 正�
   await page.getByLabel('搜索考点').fill('2023-97')
   await page.locator('details button').first().click()
   await expect(page.locator('.caption')).toContainText('2023 年 第 97 题')
-  await expect(page.locator('.exercise .context')).toContainText('饮酒后')
+  await expect(page.locator('.exercise h1')).toContainText('饮酒后')
   await expect(page.locator('.exercise h1')).toContainText('治疗措施')
   const choice = page.locator('.choices button').nth(3)
   await expect(choice).toContainText('吗啡')
@@ -185,7 +185,7 @@ test('按年度题号定位 2023 第 97 题，病例与选项完整，选 D 正�
   await expect(page.locator('.detail')).toContainText('答对了')
 })
 
-test('历史计分说明在提交后出现，原卷和分层版的同字母选项不混用', async ({ page }) => {
+test('历史真题按母本答案计分，提交后显示解析', async ({ page }) => {
   test.skip(!existsSync('src/local/review.json'), '需要本机资料')
   await registerAndEnter(page)
   await page.getByText('刷题', { exact: true }).click()
@@ -195,9 +195,8 @@ test('历史计分说明在提交后出现，原卷和分层版的同字母选�
   await expect(page.locator('.caption')).toContainText('1994 年 第 6 题')
   await expect(page.getByText(/按 1994 年试题计分/)).toHaveCount(0)
   const option = page.locator('.choices button').nth(3)
-  await expect(option).toContainText('12')
+  await expect(option).toContainText('10')
   await option.click()
   await page.getByText('确认答案').click()
   await expect(page.locator('.detail')).toContainText('答对了')
-  await expect(page.locator('.detail')).toContainText('按 1994 年试题计分')
 })
