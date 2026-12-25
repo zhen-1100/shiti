@@ -129,9 +129,11 @@ for (const [paletteId, btn, soft] of [
     await expect(grid.nth(2)).toHaveAttribute('data-state', '已选')
     await expect(grid.nth(3)).toHaveAttribute('data-state', '未答')
 
-    // 正确固定绿色、错误固定红色，不随主题色变化。
+    // 正确固定绿底白字、错误固定红底白字，不随主题色变化。
     await expect(grid.nth(0)).toHaveCSS('background-color', 'rgb(23, 128, 79)')
-    await expect(grid.nth(1)).toHaveCSS('background-color', 'rgb(251, 233, 229)')
+    await expect(grid.nth(0)).toHaveCSS('color', 'rgb(255, 255, 255)')
+    await expect(grid.nth(1)).toHaveCSS('background-color', 'rgb(192, 57, 43)')
+    await expect(grid.nth(1)).toHaveCSS('color', 'rgb(255, 255, 255)')
     // 已选未交用主题深色，未答用主题浅色。
     await expect(grid.nth(2)).toHaveCSS('background-color', btn)
     await expect(grid.nth(3)).toHaveCSS('background-color', soft)

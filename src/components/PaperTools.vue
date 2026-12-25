@@ -311,10 +311,11 @@ defineExpose({ openCard })
   background: #17804f;
   color: #fff;
 }
+/* 错误固定为实心红底白字，深色模式也不变 */
 .miss,
 .answer-grid [data-state='错误'] {
-  background: #fbe9e5;
-  color: #a93728;
+  background: #c0392b;
+  color: #fff;
 }
 .pick,
 .answer-grid [data-state='已选'] {
@@ -325,11 +326,6 @@ defineExpose({ openCard })
 .answer-grid [data-state='未答'] {
   background: var(--soft);
   color: var(--muted);
-}
-.dark .miss,
-.dark .answer-grid [data-state='错误'] {
-  background: #492a28;
-  color: #ffb5a8;
 }
 .card-tip,
 .confirm-text,
