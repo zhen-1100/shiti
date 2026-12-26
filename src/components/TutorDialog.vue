@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { scopeError } from '../tutor/scope'
 import { web } from '../web'
 import Passages from './Passages.vue'
 import { loadChat, writeChat } from '../learning'
@@ -143,6 +144,11 @@ function clear() {
 async function ask(value: string) {
   value = value.trim()
   if (!value || pending.value || loading.value) return
+  const refusal = scopeError(value, history.value, free.value ? undefined : props.q)
+  if (refusal) {
+    error.value = refusal
+    return
+  }
   if (free.value && useBooks.value && Array.from(value).length < 2) {
     error.value = '检索教材请至少输入两个字。'
     return
@@ -284,8 +290,8 @@ const presetQuestions = () => [
             你好，我是拾题。{{
               free
                 ? web
-                  ? '随时问我问题。勾选「查教材」可检索本机教材，例如「心动周期有哪些阶段？」'
-                  : '在这里可以自由提问。'
+                  ? '我只解答医学考研题目和教材知识。勾选「查教材」可检索本机教材，例如「心动周期有哪些阶段？」'
+                  : '我只解答医学考研题目和教材知识。'
                 : revealed
                   ? '可以给你讲解考点、分析错因或找相似题。'
                   : '提交答案前，我可以先帮你梳理思路、给个提示。'
@@ -376,7 +382,7 @@ const presetQuestions = () => [
           maxlength="600"
           :placeholder="
             free
-              ? '输入你想问的问题…'
+              ? '输入医学考研题目或知识点…'
               : connected
                 ? '关于这道题，我想问…'
                 : '接入 API 后可自由追问；也可点上方快捷提问'

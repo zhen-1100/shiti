@@ -4,6 +4,7 @@ defineProps<{ items: Passage[] }>()
 </script>
 <template>
   <div class="passages">
+    <small v-if="items[0]?.retrieval">{{ items[0].retrieval }}</small>
     <details v-for="(p, i) in items" :key="p.book + p.page">
       <summary>[{{ i + 1 }}] {{ p.title }} · PDF 第 {{ p.page }} 页</summary>
       <small>{{ p.chapter }} {{ p.printed ? ' · 书页 ' + p.printed : '' }}</small>

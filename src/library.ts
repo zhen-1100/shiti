@@ -8,16 +8,18 @@ export type Passage = {
   page: number
   printed: number | null
   chapter: string
+  retrieval?: string
   body: string
 }
 export const methods = {
+  auto: '自动检索（优先本地语义模型）',
   bm25: '关键词',
   vector: 'TF-IDF 向量',
   hybrid: '混合检索',
   rerank: '混合检索 + 重排序',
 }
 export type Method = keyof typeof methods
-export function searchBooks(query: string, mode: Method = 'hybrid', book = '') {
+export function searchBooks(query: string, mode: Method = 'auto', book = '') {
   const params = new URLSearchParams({ q: query.trim().slice(0, 900), mode, book })
   return request<Passage[]>('library/search?' + params)
 }

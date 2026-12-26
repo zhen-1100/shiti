@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { ref, computed, onUnmounted } from 'vue'
 import { BookOpen, X, ChevronRight } from 'lucide-vue-next'
+import { scopeError, topicPrompt } from '../tutor/scope'
 import { semanticOrder } from '../semantic'
 import { request } from '../web'
 import { searchBooks, methods, type Book, type Passage, type Method } from '../library'
@@ -20,7 +21,7 @@ const query = ref(''),
   status = ref(''),
   reply = ref(''),
   question = ref('')
-const mode = ref<Method>('hybrid')
+const mode = ref<Method>('auto')
 const embedding = ref('BAAI/bge-m3')
 const reranker = ref('BAAI/bge-reranker-v2-m3')
 function reorder() {
@@ -32,6 +33,7 @@ function reorder() {
       reranker.value,
       signal,
     )
+    items.value = items.value.map((item) => ({ ...item, retrieval: '已使用配置的模型重新排序' }))
     reply.value = ''
     status.value = '已按模型结果更新段落顺序。'
   })
@@ -40,7 +42,9 @@ const tab = ref('教材检索')
 const busy = ref(false)
 const size = ref(6)
 const selected = ref<Mode[]>(['direct', 'hybrid'])
-const needsBooks = computed(() => !books.value.length && selected.value.some((mode) => mode !== 'direct'))
+const needsBooks = computed(
+  () => !books.value.length && selected.value.some((mode) => mode !== 'direct'),
+)
 const results = ref<Result[]>([])
 let task: AbortController | undefined
 const report = computed(() =>
@@ -103,10 +107,15 @@ function search() {
   })
 }
 function explain() {
+  const refusal = scopeError(question.value, [])
+  if (refusal) {
+    status.value = refusal
+    return
+  }
   void run(async (signal) => {
     reply.value = await complete(
       [
-        { role: 'system', content: '根据教材回答学习问题。' + citationRule },
+        { role: 'system', content: topicPrompt + '根据教材回答学习问题。' + citationRule },
         {
           role: 'user',
           content: JSON.stringify({ 问题: question.value, 教材: evidenceList(items.value) }),
@@ -239,7 +248,12 @@ function download() {
         </option>
       </select>
       <p v-if="needsBooks && !busy">检索评估需要先导入教材。只评估模型时，请仅勾选「直接作答」。</p>
-      <button v-if="connected" class="primary" :disabled="busy || !selected.length || needsBooks" @click="start">
+      <button
+        v-if="connected"
+        class="primary"
+        :disabled="busy || !selected.length || needsBooks"
+        @click="start"
+      >
         开始评估
       </button>
       <template v-if="results.length">
