@@ -1,6 +1,8 @@
 # 第三方说明
 
-下表按锁文件列出直接依赖。完整的传递依赖版本见 package-lock.json。再分发时请同时核对各包随附的许可与声明文件。
+网页后端使用 [FastAPI 与 Uvicorn](backend/requirements.txt)。本机语义检索可选装 NumPy、ONNX Runtime 和 Tokenizers。模型由用户另行下载，版本与来源见[本机语义检索](docs/library.md#本机语义检索)。
+
+下表按锁文件列出前端直接依赖。完整的传递依赖版本见 package-lock.json。再分发时请同时核对各包随附的许可与声明文件。
 
 | 包 | 版本 | 许可标识 |
 | --- | --- | --- |
