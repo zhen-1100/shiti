@@ -8,7 +8,7 @@
 
 ## 第二步，确认答案与交卷
 
-在 usePractice.ts 找到 `advance`。练习模式下确认时设置 `busy`，避免连续点击导致重复计数；它调用 [storage.ts](../src/storage.ts) 里的 `submit`，在一个读写事务中写入判分结果、学习日历和草稿。
+在 usePractice.ts 找到 `advance`。练习模式下确认时设置 `busy`，避免连续点击导致重复计数；它通过 [learning.ts](../src/learning.ts) 调用 `submit`。安卓端使用 [IndexedDB](../src/storage.ts)，本地网页通过 [API](../backend/app.py) 使用 SQLite，在一个读写事务中写入判分结果、学习日历和草稿。
 
 模考模式下点击「下一题」只切换位置不判分；点击答题卡里的「交卷」会触发 `submitExam`，把已选但未判分的题通过 `submitBatch` 在一个事务里批量判分，未作答题不计入作答次数和错题本，最后由 `finishReport` 生成成绩报告。
 
@@ -20,7 +20,7 @@
 
 ## 你来改一个地方
 
-在 [banks.ts](../src/banks.ts) 里给 SQL 题库新增一题，使用新的 id。然后运行 `npm test`，再打开网页试答。想想看，如果两题用了同一个 id，收藏和错题本会发生什么？
+查看 [题库完整性测试](../tests/bank.test.ts)，运行 `npm test`，观察测试如何校验题号。想想看，如果两题用了同一个 id，收藏和错题本会发生什么？
 
 ## 第一次模拟面试
 

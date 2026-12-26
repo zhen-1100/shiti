@@ -43,6 +43,7 @@ const draft = z
     seconds: num,
     picks,
     pages: z.record(id, z.object({ picks, result: z.boolean().nullable() })).optional(),
+    annual: num.optional(),
     answered: num.optional(),
     reading: z.boolean().optional(),
     grading: z.enum(['practice', 'exam']).optional(),

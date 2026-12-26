@@ -1,3 +1,4 @@
+import { catalog } from './web'
 import type { Bank } from './bank'
 import type { Question } from './quiz'
 import { chapterIndex, type Chapter } from './topics'
@@ -46,7 +47,7 @@ const requiresImage = new Set([
   '306-2026-42',
 ])
 
-const annual = Object.values(
+const annual = import.meta.env.MODE === 'web' ? catalog.annual : Object.values(
   import.meta.glob<Bank[]>('./local/[0-9]*.json*', { eager: true, import: 'default' }),
 ).flat()
 const grouped = new Map<number, Question[]>()
@@ -89,7 +90,7 @@ for (const q of examBanks.flatMap((b) => b.questions)) {
   byYear.set(q.year, list)
 }
 for (const list of byYear.values()) list.sort((a, b) => a.number! - b.number!)
-const mapping = Object.values(
+const mapping = import.meta.env.MODE === 'web' ? catalog.mapping : Object.values(
   import.meta.glob<Chapter[]>('./local/topics.json*', { eager: true, import: 'default' }),
 ).flat()
 for (const row of review?.topics ?? []) {

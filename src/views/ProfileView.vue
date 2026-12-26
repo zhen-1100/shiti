@@ -20,6 +20,7 @@ import {
   LogOut,
   Upload,
 } from 'lucide-vue-next'
+import { web } from '../web'
 import { currentUser, saveUserProfile, signOut, deleteCurrentAccount } from '../auth/session'
 import { avatarIcons, loadAvatarFile } from '../auth/avatar'
 import { daysUntil, streak, reviewPlan, duration } from '../study'
@@ -145,7 +146,7 @@ const faqs = [
   },
   {
     q: '本机多个账号之间如何隔离？退出登录和注销有什么区别？',
-    a: '每个账号拥有独立的本地数据库和偏好设置。第一个注册的账号会自动继承旧版游客记录，后续账号从零开始。退出登录只是回到登录页，记录保留；注销账号需要输入登录账号确认，会永久删除该账号的全部本机记录。',
+    a: web ? '记录按账号保存在本机数据库。退出后可重新登录，注销会永久删除该账号的记录。' : '每个账号拥有独立的本地数据库和偏好设置。第一个注册的账号会自动继承旧版游客记录，后续账号从零开始。退出登录只是回到登录页，记录保留；注销账号需要输入登录账号确认，会永久删除该账号的全部本机记录。',
   },
 ]
 
@@ -216,9 +217,9 @@ function reviewWrong() {
   dialog.value?.close()
   emit('review')
 }
-function save() {
+async function save() {
   try {
-    saveUserProfile(nickname.value.trim(), avatar.value, avatarImage.value)
+    await saveUserProfile(nickname.value.trim(), avatar.value, avatarImage.value)
     dialog.value?.close()
   } catch (e) {
     error.value = (e as Error).message || '保存失败，请检查昵称。'
@@ -293,7 +294,7 @@ async function logout() {
     </div>
 
     <button class="logout-btn" @click="open('退出登录')"><LogOut />退出登录</button>
-    <p class="footnote">账号与学习记录仅保存在本机，不会上传服务器。</p>
+    <p class="footnote">{{ web ? '账号与学习记录保存在本机 SQLite 数据库。' : '账号与学习记录仅保存在本机，不会上传服务器。' }}</p>
 
     <dialog ref="dialog" class="profile-dialog" :aria-label="panel">
       <div class="profile-dialog-head">

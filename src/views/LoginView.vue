@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import { BookOpenCheck, Eye, EyeOff, LockKeyhole, UserRound } from 'lucide-vue-next'
+import { web } from '../web'
 import { signIn, signUp } from '../auth/session'
 
 const mode = ref<'login' | 'register'>('login')
@@ -42,7 +43,7 @@ async function submit() {
     <section class="login-hero">
       <span class="login-logo"><BookOpenCheck /></span>
       <h1>拾题</h1>
-      <p>306 西医综合 · 离线刷题与模考</p>
+      <p>306 西医综合 · {{ web ? '本地网页版' : '离线刷题与模考' }}</p>
     </section>
 
     <form class="panel login-card" autocomplete="off" @submit.prevent="submit">
@@ -121,7 +122,8 @@ async function submit() {
       </button>
     </form>
 
-    <p class="login-foot">
+    <p v-if="web" class="login-foot">账号和学习记录保存在这台电脑的数据库里。首次使用请注册，已有学习备份可在「我的 → 设置」中恢复。</p>
+    <p v-else class="login-foot">
       账号与练习数据只保存在这台设备上，不联网同步。请牢记密码，注销账号后数据无法恢复。
     </p>
   </main>

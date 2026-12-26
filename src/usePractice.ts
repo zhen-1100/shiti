@@ -1,3 +1,4 @@
+import { web, user, save } from './web'
 import { examBanks } from './papers'
 import { currentUser, scope } from './auth/session'
 import { computed, onMounted, onUnmounted, shallowRef, ref } from 'vue'
@@ -13,7 +14,7 @@ import {
   saveDraft,
   submit,
   submitBatch,
-} from './storage'
+} from './learning'
 import {
   buildReport,
   dayKey,
@@ -38,7 +39,7 @@ export function usePractice() {
   const groups = shallowRef<Bank[]>([...examBanks])
   const all = computed(() => groups.value.flatMap((b) => b.questions))
   const indexed = computed(() => new Map(all.value.map((q) => [q.id, q])))
-  const elapsed = ref(Number(localStorage.getItem(scope + 'elapsed')) || 0)
+  const elapsed = ref(web ? user?.elapsed ?? 0 : Number(localStorage.getItem(scope + 'elapsed')) || 0)
   const days = ref<Record<string, string[]>>({})
   const today = ref(dayKey(new Date()))
   const draft = ref<Draft>()
@@ -48,7 +49,11 @@ export function usePractice() {
     if (active.value.length && !finished.value && !document.hidden) {
       seconds.value++
       elapsed.value++
-      localStorage.setItem(scope + 'elapsed', String(elapsed.value))
+      if (web) {
+        void save('settings', { seconds: 1 }).catch(() => {
+          warning.value = '学习时长保存失败，请检查本地服务。'
+        })
+      } else localStorage.setItem(scope + 'elapsed', String(elapsed.value))
     }
   }, 1000)
   onUnmounted(() => window.clearInterval(timer))
@@ -178,7 +183,7 @@ export function usePractice() {
         }
       }
     } catch {
-      warning.value = '本机存储不可用，请允许应用存储数据后重试。'
+      warning.value = web ? '学习记录加载失败，请检查本地服务并刷新。' : '本机存储不可用，请允许应用存储数据后重试。'
     } finally {
       ready.value = true
     }
@@ -400,6 +405,7 @@ export function usePractice() {
       draft.value = next ?? undefined
       today.value = day.date
       days.value[day.date] = day.ids
+      pages.value[id].result = row.lastCorrect
       records.value[row.id] = row
       removedWrong.value = removedWrong.value.filter((k) => k !== id)
       warning.value = ''
@@ -439,7 +445,7 @@ export function usePractice() {
                 i < legacyCount.value
                   ? (pages.value[q.id]?.result ?? null)
                   : chosen.length
-                    ? grade(q, chosen)
+                    ? savedRecords[q.id]?.lastCorrect ?? grade(q, chosen)
                     : null,
             },
           ]

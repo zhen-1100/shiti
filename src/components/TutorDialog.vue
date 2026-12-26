@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { loadChat, writeChat } from '../storage'
+import { loadChat, writeChat } from '../learning'
 import { currentUser } from '../auth/session'
 import { avatarIcons } from '../auth/avatar'
 import { examBanks } from '../papers'

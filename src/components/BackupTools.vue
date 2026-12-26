@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ref, shallowRef } from 'vue'
 import { saveFile } from '../saveFile'
-import { exportProgress, restoreProgress } from '../storage'
+import { exportProgress, restoreProgress } from '../learning'
 import type { Backup } from '../backup'
 const file = ref<HTMLInputElement>()
 const candidate = shallowRef<Backup>()

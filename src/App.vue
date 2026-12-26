@@ -25,6 +25,7 @@ import HomeView from './views/HomeView.vue'
 import QuestionList from './components/QuestionList.vue'
 import { usePractice, type StartOptions } from './usePractice'
 import type { Question } from './quiz'
+import { web, user, save } from './web'
 import { currentUser, scope } from './auth/session'
 import { paletteMeta, paletteStorageKey } from './palettes'
 import { activePalette } from './paletteState'
@@ -94,7 +95,7 @@ const bank = ref<InstanceType<typeof BankView>>()
 const paperTools = ref<InstanceType<typeof PaperTools>>()
 
 const dateDialog = ref<HTMLDialogElement>()
-const target = ref(localStorage.getItem(scope + 'target') ?? '')
+const target = ref(web ? user?.target ?? '' : localStorage.getItem(scope + 'target') ?? '')
 const input = ref('')
 const dark = ref(localStorage.getItem('shiti:theme') === 'dark')
 const backToast = ref('')
@@ -151,9 +152,14 @@ function setDate() {
   input.value = target.value >= today.value ? target.value : ''
   dateDialog.value?.showModal()
 }
-function confirmDate() {
-  target.value = input.value
-  localStorage.setItem(scope + 'target', target.value)
+async function confirmDate() {
+  try {
+    if (web) await save('settings', { target: input.value })
+    else localStorage.setItem(scope + 'target', input.value)
+    target.value = input.value
+  } catch {
+    warning.value = '考试日期保存失败，请检查本地服务。'
+  }
   dateDialog.value?.close()
 }
 function go(name: TabName) {

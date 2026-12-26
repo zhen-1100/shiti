@@ -3,7 +3,7 @@ on: [push, pull_request]
 permissions:
   contents: read
 jobs:
-  sample:
+  frontend-and-api:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -21,3 +21,9 @@ jobs:
       - run: npm run test:e2e -- --workers=2
         env:
           TEST_DIST: '1'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - run: python -m pip install -r backend/requirements.txt
+      - run: npm run build:web
+      - run: node backend/test-web.mjs

@@ -6,6 +6,8 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "build:web": "vue-tsc --noEmit && vite build --mode web --outDir .local/web/dist",
+    "start:web": "python -m backend",
     "build": "vue-tsc --noEmit && vite build",
     "test": "node --experimental-strip-types --test tests/*.test.ts",
     "android:sync": "npm run build && cap sync android",
