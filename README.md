@@ -6,7 +6,7 @@
 
 关键词：考研 306 · 西医综合 · 西综 · 考研刷题 · 西综刷题 · 306 真题 · 考研真题 · 医学考研 · 拾题 shiti · Kaoyan 306 · offline quiz
 
-[下载最新版 APK](https://github.com/zhen-1100/shiti/releases/latest) · [下载真题库（JSON.gz）](https://raw.githubusercontent.com/zhen-1100/shiti/main/src/local/1994-2026.json.gz) · [全部版本与更新日志](https://github.com/zhen-1100/shiti/releases) · [常见问题](#常见问题) · [源码与开发](#源码与开发)
+[下载最新版 APK](https://github.com/zhen-1100/shiti/releases/latest) · [下载真题库（JSON.gz）](https://github.com/zhen-1100/shiti/raw/refs/heads/main/src/local/1994-2026.json.gz) · [全部版本与更新日志](https://github.com/zhen-1100/shiti/releases) · [常见问题](#常见问题) · [源码与开发](#源码与开发)
 
 只想下载真题？上方题库包含 1988–2026 年共 39 套、6,416 道回忆版真题及解析，无需安装 App。文件名沿用 `1994-2026.json.gz`，解压后得到 JSON。另可下载 [考点索引](https://raw.githubusercontent.com/zhen-1100/shiti/main/src/local/topics.json.gz) 和查看 [5 张题图](src/local/figures/)。
 
@@ -280,7 +280,7 @@ flowchart TD
 - [`topics.json.gz`](src/local/topics.json.gz)：考点索引（约 20 KB），按学科和章节组织题目编号。
 - [`figures/`](src/local/figures/)：5 张题图（心电图、影像等），已压缩到手机屏宽。
 
-**只想拿题库数据？** 下载 [`src/local/1994-2026.json.gz`](https://raw.githubusercontent.com/zhen-1100/shiti/main/src/local/1994-2026.json.gz) 后解压即可（`gzip -d 1994-2026.json.gz`，Windows 可用 7-Zip），得到 `1994-2026.json`，格式见上。
+**只想拿题库数据？** 下载 [`src/local/1994-2026.json.gz`](https://github.com/zhen-1100/shiti/raw/refs/heads/main/src/local/1994-2026.json.gz) 后解压即可（`gzip -d 1994-2026.json.gz`，Windows 可用 7-Zip），得到 `1994-2026.json`，格式见上。
 
 `public/papers/` 里的原卷 PDF、`dist/`、APK 都被 `.gitignore` 忽略，不随仓库提供。本机有原卷资料时，可在安装 pypdfium2、numpy、Pillow 的 Python 环境中运行以下脚本重新生成题库与索引：
 
