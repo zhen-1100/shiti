@@ -382,6 +382,7 @@ onUnmounted(() => {
         />
       </KeepAlive>
 
+      <TutorDialog v-if="ready && (!active.length || finished)" />
       <nav v-if="!active.length" class="tab-bar" aria-label="主导航">
         <button
           v-for="item in tabs"

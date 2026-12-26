@@ -1,9 +1,11 @@
 <script setup lang="ts">
+import { web } from '../web'
+import Passages from './Passages.vue'
 import { loadChat, writeChat } from '../learning'
 import { currentUser } from '../auth/session'
 import { avatarIcons } from '../auth/avatar'
 import { examBanks } from '../papers'
-import { ref, onUnmounted, nextTick } from 'vue'
+import { computed, ref, onUnmounted, nextTick } from 'vue'
 import { X, SendHorizontal, MessageCircle, Square, Trash2, ChevronRight } from 'lucide-vue-next'
 import { connected, settings, type ChatTurn } from '../model'
 import type { Question } from '../quiz'
@@ -12,8 +14,14 @@ import { renderMarkdown } from '../tutor/markdown'
 import aiLogo from '../assets/shiti-logo.svg'
 import ApiDialog from './ApiDialog.vue'
 
-const props = defineProps<{ q: Question; picks: number[]; revealed: boolean }>()
+const useBooks = ref(false)
+const props = withDefaults(defineProps<{ q?: Question; picks?: number[]; revealed?: boolean }>(), {
+  picks: () => [],
+})
+const free = ref(!props.q)
+const loading = ref(false)
 const chat = ref<HTMLDialogElement>()
+const chatOpen = ref(false)
 const api = ref<InstanceType<typeof ApiDialog>>()
 const log = ref<HTMLDivElement>()
 const history = ref<ChatTurn[]>([])
@@ -21,10 +29,21 @@ const pending = ref(false)
 const question = ref('')
 const error = ref('')
 const partial = ref('')
-const key = props.q.id + (props.revealed ? '/review' : '/hint')
+const key = computed(() =>
+  free.value || !props.q ? 'general' : props.q.id + (props.revealed ? '/review' : '/hint'),
+)
+async function switchMode() {
+  if (pending.value || loading.value) return
+  free.value = !free.value
+  loaded = false
+  history.value = []
+  question.value = ''
+  error.value = ''
+  useBooks.value = false
+  await open()
+}
 let loaded = false
 let job: AbortController | undefined
-let closing = false
 
 const poolById = new Map<string, Question>(
   examBanks.flatMap((b) => b.questions).map((q) => [q.id, q]),
@@ -45,11 +64,13 @@ async function scrollBottom(smooth = false) {
 }
 
 async function open() {
+  chatOpen.value = true
   if (!chat.value?.open) chat.value?.showModal()
   void scrollBottom()
-  if (loaded) return
+  if (loaded || loading.value) return
+  loading.value = true
   try {
-    const row = await loadChat(key)
+    const row = await loadChat(key.value)
     if (row) {
       const list: ChatTurn[] = row.history.map((t) => ({ ...t }))
       // 兼容旧版整段共用 sources 的记录：补挂到最后一条 AI 回复上。
@@ -67,12 +88,14 @@ async function open() {
     void scrollBottom()
   } catch {
     error.value = '未能读取本机对话。'
+  } finally {
+    loading.value = false
   }
 }
 
 async function persist() {
   try {
-    await writeChat(key, history.value)
+    await writeChat(key.value, history.value)
   } catch {
     error.value = '对话未能保存到本机。'
   }
@@ -101,9 +124,9 @@ function stopGeneration() {
 }
 
 function onDialogClose() {
-  closing = true
+  chatOpen.value = false
+  useBooks.value = false
   stopGeneration()
-  closing = false
 }
 onUnmounted(() => {
   stopGeneration()
@@ -119,7 +142,18 @@ function clear() {
 
 async function ask(value: string) {
   value = value.trim()
-  if (!value || pending.value) return
+  if (!value || pending.value || loading.value) return
+  if (free.value && useBooks.value && Array.from(value).length < 2) {
+    error.value = '检索教材请至少输入两个字。'
+    return
+  }
+  if (free.value && !connected.value && !useBooks.value) {
+    error.value = web
+      ? '普通问答需要接入 API，也可以勾选「查教材」在本机检索。'
+      : '自由提问需要先接入 API。'
+    return
+  }
+  pending.value = true
   const current = (job = new AbortController())
   error.value = ''
   question.value = ''
@@ -127,36 +161,45 @@ async function ask(value: string) {
   await persist()
   void scrollBottom(true)
 
-  pending.value = true
   const online = connected.value
   try {
-    const { tutor } = await import('../tutor')
+    const { tutor, freeChat } = await import('../tutor')
     if (current.signal.aborted) return
-    const result = await tutor(
-      {
-        q: props.q,
-        picks: props.picks,
-        revealed: props.revealed,
-        online,
-        history: history.value.slice(0, -1),
-        ask: value,
-      },
-      current.signal,
-      (chunk) => {
-        if (!current.signal.aborted) {
-          partial.value = chunk
-          void scrollBottom()
-        }
-      },
-    )
-    if (current.signal.aborted) {
-      if (!closing) finishPartial()
-      return
+    const render = (chunk: string) => {
+      if (job === current) {
+        partial.value = chunk
+        void scrollBottom()
+      }
     }
+    const result =
+      free.value || !props.q
+        ? await freeChat(
+            value,
+            history.value.slice(0, -1),
+            web && useBooks.value,
+            online,
+            current.signal,
+            render,
+          )
+        : await tutor(
+            {
+              q: props.q,
+              picks: props.picks,
+              revealed: props.revealed,
+              online,
+              useBooks: web && props.revealed && useBooks.value,
+              history: history.value.slice(0, -1),
+              ask: value,
+            },
+            current.signal,
+            render,
+          )
+    if (current.signal.aborted) return
     partial.value = ''
     history.value.push({
       role: 'assistant',
       content: result.reply,
+      ...(result.passages.length ? { passages: result.passages } : {}),
       ...(result.sources.length ? { sources: result.sources.map((q) => q.id) } : {}),
     })
     history.value = history.value.slice(-20)
@@ -166,8 +209,6 @@ async function ask(value: string) {
     if (!current.signal.aborted) {
       finishPartial('（以上为本段已生成内容）')
       error.value = (e as Error).message || '暂时无法回答，请重试。'
-    } else {
-      finishPartial('（已停止生成）')
     }
   } finally {
     if (job === current) {
@@ -185,7 +226,7 @@ const presetQuestions = () => [
     text: props.revealed ? '讲讲这道题的易错点' : '给我一个提示',
   },
   ...(props.revealed ? [{ label: '分析错因', text: '分析我的错因和选项' }] : []),
-  ...(props.q.year ? [{ label: '找相似题', text: '找相似题' }] : []),
+  ...(props.q?.year ? [{ label: '找相似题', text: '找相似题' }] : []),
 ]
 </script>
 
@@ -194,18 +235,25 @@ const presetQuestions = () => [
     <MessageCircle />
   </button>
 
-  <dialog class="chat-dialog" ref="chat" aria-label="本题答疑" @close="onDialogClose">
+  <dialog
+    class="chat-dialog"
+    ref="chat"
+    :aria-label="free ? '自由提问' : '本题答疑'"
+    @close="onDialogClose"
+  >
     <header class="chat-head">
       <div class="chat-title">
         <b>问拾题</b>
-        <small>{{ revealed ? '题后讲解 · 可看参考答案' : '答前提示 · 不直接泄底' }}</small>
+        <small>{{
+          free ? '自由提问' : revealed ? '题后讲解 · 可看参考答案' : '答前提示 · 不直接泄底'
+        }}</small>
       </div>
       <button class="model-pill" :disabled="pending" title="配置模型接口" @click="api?.open()">
         {{ connected ? settings.model : '接入 API' }}
       </button>
       <button
         class="icon-btn"
-        aria-label="清空本题对话"
+        :aria-label="free ? '清空自由对话' : '清空本题对话'"
         title="清空对话"
         :disabled="!history.length && !partial"
         @click="clear"
@@ -215,13 +263,18 @@ const presetQuestions = () => [
       <button class="icon-btn" aria-label="关闭答疑" @click="chat?.close()"><X /></button>
     </header>
 
-    <details class="topic-bar">
-      <summary>
-        <span>{{ sourceTitle(q) }}</span>
-        <small>查看本题题干</small>
-      </summary>
-      <p>{{ q.context }} {{ q.stem }}</p>
-    </details>
+    <div>
+      <button v-if="props.q" class="mode-link" :disabled="pending || loading" @click="switchMode">
+        {{ free ? '返回本题答疑' : '切换到自由提问' }}
+      </button>
+      <details v-if="q && !free" class="topic-bar">
+        <summary>
+          <span>{{ sourceTitle(q) }}</span>
+          <small>查看本题题干</small>
+        </summary>
+        <p>{{ q.context }} {{ q.stem }}</p>
+      </details>
+    </div>
 
     <div ref="log" class="messages">
       <div class="msg-row ai-row">
@@ -229,9 +282,13 @@ const presetQuestions = () => [
         <div class="msg-body">
           <div class="bubble markdown welcome-bubble">
             你好，我是拾题。{{
-              revealed
-                ? '可以给你讲解考点、分析错因或找相似题。'
-                : '提交答案前，我可以先帮你梳理思路、给个提示。'
+              free
+                ? web
+                  ? '随时问我问题。勾选「查教材」可检索本机教材，例如「心动周期有哪些阶段？」'
+                  : '在这里可以自由提问。'
+                : revealed
+                  ? '可以给你讲解考点、分析错因或找相似题。'
+                  : '提交答案前，我可以先帮你梳理思路、给个提示。'
             }}
           </div>
         </div>
@@ -250,6 +307,7 @@ const presetQuestions = () => [
             />
             <div v-else class="bubble user-bubble">{{ turn.content }}</div>
 
+            <Passages v-if="web && turn.passages?.length" :items="turn.passages" />
             <div v-if="turn.role === 'assistant' && turnSources(turn).length" class="related-list">
               <small>本机检索 · 相关真题</small>
               <details v-for="item in turnSources(turn)" :key="item.id">
@@ -290,7 +348,17 @@ const presetQuestions = () => [
     </div>
 
     <footer class="chat-foot">
-      <div class="prompts">
+      <label v-if="web && (free || revealed)" style="font-size: 13px; display: block; padding: 5px">
+        <input
+          style="display: inline; width: 16px; height: 16px"
+          type="checkbox"
+          v-model="useBooks"
+          :disabled="pending"
+        />
+        查教材
+        {{ connected ? '（会向当前模型发送相关段落）' : '（本机检索）' }}
+      </label>
+      <div v-if="!free" class="prompts">
         <button
           v-for="item in presetQuestions()"
           :key="item.label"
@@ -307,7 +375,11 @@ const presetQuestions = () => [
           v-model="question"
           maxlength="600"
           :placeholder="
-            connected ? '关于这道题，我想问…' : '接入 API 后可自由追问；也可点上方快捷提问'
+            free
+              ? '输入你想问的问题…'
+              : connected
+                ? '关于这道题，我想问…'
+                : '接入 API 后可自由追问；也可点上方快捷提问'
           "
         />
         <button
@@ -324,23 +396,29 @@ const presetQuestions = () => [
           type="submit"
           class="send-btn"
           aria-label="发送问题"
-          :disabled="!question.trim()"
+          :disabled="loading || !question.trim()"
         >
           <SendHorizontal />
         </button>
       </form>
       <small class="privacy-note">
         {{
-          connected
-            ? '在线问答会将本题、选项及最近三轮对话发往 ' +
-              settings.model +
-              '，Key 仅保存在本机当前账号中。'
-            : '本机离线答疑免费可用；自由追问请点右上角「接入 API」。'
+          free
+            ? connected
+              ? '问题和最近三轮对话会发往 ' + settings.model + '。'
+              : web
+                ? '普通问答需接入 API。勾选后可离线查看教材原文。'
+                : '请先接入 API。'
+            : connected
+              ? '在线问答会将本题、选项及最近三轮对话发往 ' +
+                settings.model +
+                '，Key 仅保存在本机当前账号中。'
+              : '本机离线答疑免费可用；自由追问请点右上角「接入 API」。'
         }}
       </small>
     </footer>
   </dialog>
-  <ApiDialog ref="api" />
+  <ApiDialog v-if="chatOpen" ref="api" />
 </template>
 
 <style scoped>
@@ -416,6 +494,15 @@ const presetQuestions = () => [
 }
 .icon-btn svg {
   width: 19px;
+}
+.mode-link {
+  background: var(--light);
+  color: var(--ink);
+  min-height: 32px;
+  font-size: 13px;
+  margin: 6px 12px;
+  border-radius: 16px;
+  padding: 0 12px;
 }
 .topic-bar {
   background: var(--surface);

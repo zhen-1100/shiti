@@ -1,5 +1,10 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, defineAsyncComponent } from 'vue'
+import { web } from '../web'
+const Library =
+  import.meta.env.MODE === 'web'
+    ? defineAsyncComponent(() => import('../components/Library.vue'))
+    : undefined
 import {
   CalendarDays,
   ChevronRight,
@@ -145,6 +150,7 @@ const focusCount = computed(
       </p>
       <button @click="$emit('start', '每日推荐', recommended)">立即开始 <ArrowRight /></button>
     </section>
+    <Library v-if="web" />
     <button class="panel action-card" v-if="draft" @click="$emit('resume')">
       <span class="symbol"><CornerDownLeft /></span
       ><span

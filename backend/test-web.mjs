@@ -57,6 +57,28 @@ const year = (page) => page.locator('.years button').filter({ hasText: '2024' })
 try {
   await start()
   const page = await enter('test-one', true)
+  if (process.env.SHITI_LIBRARY) {
+    const { verifyLibrary } = await import('./test-library.mjs')
+    await verifyLibrary(page)
+  } else {
+    const button = (name) => page.getByRole('button', { name, exact: true })
+    await button('问拾题').click()
+    const chat = page.getByRole('dialog', { name: '自由提问' })
+    await expect(chat.getByLabel('查教材')).not.toBeChecked()
+    await chat.getByLabel('查教材').check()
+    await chat.getByLabel('追问').fill('心动周期')
+    await button('发送问题').click()
+    await expect(chat).toContainText('没有找到相关教材段落')
+    await button('关闭答疑').click()
+    await button('首页').click()
+    await page.getByRole('button', { name: /教材知识库/ }).click()
+    await button('AI 评估').click()
+    await expect(page.getByText(/检索评估需要先导入教材/)).toBeVisible()
+    await page.getByLabel('混合检索', { exact: true }).uncheck()
+    await expect(page.getByText(/检索评估需要先导入教材/)).toBeHidden()
+    await button('关闭教材').click()
+    await button('刷题').click()
+  }
   await year(page).click()
   const bookmark = page.getByRole('button', { name: '收藏本题', exact: true })
   await bookmark.click()
@@ -65,6 +87,17 @@ try {
   const answer = page.waitForResponse((r) => r.url().endsWith('/api/answers'))
   await page.getByText('确认答案').click()
   expect((await answer).status()).toBe(200)
+  if (process.env.SHITI_LIBRARY) {
+    await page.getByRole('button', { name: '问拾题', exact: true }).click()
+    await page.getByText('切换到自由提问').click()
+    await expect(page.locator('.chat-dialog')).toContainText('制定计划')
+    await page.getByText('返回本题答疑').click()
+    await expect(page.locator('.chat-dialog')).not.toContainText('制定计划')
+    await page.getByLabel('查教材', { exact: false }).check()
+    await page.getByText('讲解考点', { exact: true }).click()
+    await expect(page.locator('.chat-dialog .passages summary').first()).toBeVisible()
+    await page.getByLabel('关闭答疑').click()
+  }
   await page.locator('.back').click()
   await expect(year(page)).toContainText('已练 1 题')
   await page.context().close()
@@ -106,7 +139,10 @@ try {
   await second.reload()
   await second.getByText('继续上次答题').click()
   await expect(second.locator('.caption')).toContainText('2024 年')
-  await expect(second.getByRole('button', { name: '收藏本题' })).toHaveAttribute('aria-pressed', 'false')
+  await expect(second.getByRole('button', { name: '收藏本题' })).toHaveAttribute(
+    'aria-pressed',
+    'false',
+  )
   console.log('通过：网页作答、收藏、重启续答、账号隔离、并发读写、重复提交与备份恢复')
 } finally {
   await browser.close()

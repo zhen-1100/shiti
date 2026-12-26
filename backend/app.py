@@ -16,6 +16,7 @@ from pydantic import BaseModel, Field, model_validator
 from starlette.middleware.gzip import GZipMiddleware
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
+from .search import router
 from .database import ROOT, Progress, connection, initialize
 
 
@@ -310,4 +311,5 @@ def restore(data: Backup, store=Depends(progress)):
         raise HTTPException(400, "备份内容无效。")
 
 
+app.include_router(router(account))
 app.mount("/", StaticFiles(directory=ROOT / ".local/web/dist", html=True, check_dir=False))

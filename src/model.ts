@@ -25,7 +25,7 @@ const nativeStream = registerPlugin<{
 export type Settings = { base: string; model: string }
 export type Turn = { role: 'user' | 'assistant' | 'system'; content: string }
 // 本机对话记录：AI 回复可携带该轮检索到的相关题 ID，随各自气泡保存，不随追问覆盖。
-export type ChatTurn = Turn & { sources?: string[] }
+export type ChatTurn = Turn & { sources?: string[]; passages?: import('./library').Passage[] }
 export const presets = [
   {
     name: '阿里云百炼',
@@ -122,6 +122,7 @@ export async function complete(
   config = settings.value,
   key = token,
   render?: (text: string) => void,
+  usage?: (tokens: number) => void,
 ) {
   const { base, model } = validated(config, key)
   const url = base + '/chat/completions'
@@ -253,6 +254,7 @@ export async function complete(
   if (status === 429) throw Error('请求受限，请检查额度或稍后重试。')
   if (status < 200 || status >= 300)
     throw Error('模型请求失败（' + status + '），请检查地址与模型名。')
+  if (Number.isSafeInteger(body?.usage?.total_tokens)) usage?.(body.usage.total_tokens)
   const answer = body?.choices?.[0]?.message?.content
   if (typeof answer !== 'string' || !answer.trim())
     throw Error('接口未返回可用文本，请确认支持 Chat Completions。')
