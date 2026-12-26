@@ -221,16 +221,16 @@ export function usePractice() {
     select(options.index ?? 0)
     pause()
   }
-  function nextOpen() {
+  function nextOpen(states = pages.value) {
     const n = active.value.length
     for (let offset = 1; offset <= n; offset++) {
       const i = (position.value + offset) % n
-      if (i >= legacyCount.value && pages.value[active.value[i].id]?.result == null) return i
+      if (i >= legacyCount.value && states[active.value[i].id]?.result == null) return i
     }
     return -1
   }
-  function snapshot(index = position.value): Draft {
-    const states = JSON.parse(JSON.stringify(pages.value)) as Record<string, PageState>
+  function snapshot(index = position.value, source = pages.value): Draft {
+    const states = JSON.parse(JSON.stringify(source)) as Record<string, PageState>
     return {
       title: heading.value,
       ids: active.value.map((q) => q.id),
@@ -238,7 +238,7 @@ export function usePractice() {
       pages: states,
       picks: states[active.value[index]?.id ?? '']?.picks ?? [],
       score: legacyScore.value + Object.values(states).filter((p) => p.result).length,
-      answered: answered.value,
+      answered: legacyCount.value + Object.values(states).filter((p) => p.result !== null).length,
       seconds: seconds.value,
       reading: reading.value,
       grading: grading.value,
@@ -397,20 +397,21 @@ export function usePractice() {
     busy.value = true
     const q = current.value
     const id = q.id
-    pages.value[id] = { picks: [...picks.value], result: grade(q, picks.value) }
     try {
-      const nextIndex = nextOpen()
-      const next = nextIndex >= 0 ? snapshot(nextIndex) : null
-      const { result: row, day } = await submit(q, picks.value, next)
+      // 只在待保存的草稿里预判。提交成功后再显示结果，保证此时刷新可读到记录。
+      const choices = [...picks.value]
+      const staged = { ...pages.value, [id]: { picks: choices, result: grade(q, choices) } }
+      const nextIndex = nextOpen(staged)
+      const next = nextIndex >= 0 ? snapshot(nextIndex, staged) : null
+      const { result: row, day } = await submit(q, choices, next)
       draft.value = next ?? undefined
       today.value = day.date
       days.value[day.date] = day.ids
-      pages.value[id].result = row.lastCorrect
+      pages.value[id] = { picks: choices, result: row.lastCorrect }
       records.value[row.id] = row
       removedWrong.value = removedWrong.value.filter((k) => k !== id)
       warning.value = ''
     } catch {
-      pages.value[id].result = null
       warning.value = '答题记录未保存，请重试。'
     } finally {
       busy.value = false
