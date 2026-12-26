@@ -1,9 +1,7 @@
 import { expect, test } from '@playwright/test'
-import { existsSync } from 'node:fs'
 import { registerAndEnter, clickButton } from './helpers'
 
 test('年份直达纸页答题页，提交后回到题库', async ({ page }) => {
-  test.skip(!existsSync('src/local/2024.json'), '需要本机年度真题')
   await registerAndEnter(page)
   await page.getByText('刷题', { exact: true }).click()
   const year = page.locator('.years button').filter({ hasText: '2024' })
@@ -30,7 +28,6 @@ test('年份直达纸页答题页，提交后回到题库', async ({ page }) => 
 })
 
 test('两道同文心电图题分别展示不同原图', async ({ page }) => {
-  test.skip(!existsSync('src/local/review.json'), '需要本机资料')
   await registerAndEnter(page)
   await page.getByText('刷题', { exact: true }).click()
   await page.getByText('考点顺序').click()
@@ -169,7 +166,6 @@ test('图片头像编辑、资料页精简菜单、多账号切换与注销隔�
 })
 
 test('按年度题号定位 2023 第 97 题，病例与选项完整，选 D 正确', async ({ page }) => {
-  test.skip(!existsSync('src/local/review.json'), '需要本机资料')
   await registerAndEnter(page)
   await page.getByText('刷题', { exact: true }).click()
   await page.getByText('考点顺序').click()
@@ -187,7 +183,6 @@ test('按年度题号定位 2023 第 97 题，病例与选项完整，选 D 正�
 })
 
 test('历史真题按母本答案计分，提交后显示解析', async ({ page }) => {
-  test.skip(!existsSync('src/local/review.json'), '需要本机资料')
   await registerAndEnter(page)
   await page.getByText('刷题', { exact: true }).click()
   await page.getByText('考点顺序').click()
@@ -204,7 +199,6 @@ test('历史真题按母本答案计分，提交后显示解析', async ({ page 
 })
 
 test('答题页显示题型标签，A/B/X 三种题型分别正确', async ({ page }) => {
-  test.skip(!existsSync('src/local/2024.json'), '需要本机年度真题')
   await registerAndEnter(page)
   await page.getByText('刷题', { exact: true }).click()
   await page.getByText('考点顺序').click()
@@ -222,7 +216,6 @@ test('答题页显示题型标签，A/B/X 三种题型分别正确', async ({ pa
 })
 
 test('年份入口整卷交卷后显示总分/300分，其他入口与更早年份不显示', async ({ page }) => {
-  test.skip(!existsSync('src/local/2024.json'), '需要本机年度真题')
   await registerAndEnter(page)
   await page.getByText('刷题', { exact: true }).click()
 
@@ -293,7 +286,6 @@ test('年份入口整卷交卷后显示总分/300分，其他入口与更早年�
 })
 
 test('成绩报告三位数总分与正确率保持同一行，窄屏不溢出', async ({ page }) => {
-  test.skip(!existsSync('src/local/2024.json'), '需要本机年度真题')
   await registerAndEnter(page)
   await page.getByText('刷题', { exact: true }).click()
   await page.locator('.years button').filter({ hasText: '2024' }).click()

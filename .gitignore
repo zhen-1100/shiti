@@ -28,3 +28,7 @@ private/
 __pycache__/
 *.pyc
 /public/papers/
+
+# 本机题库加工与发布工具
+/scripts/*
+!/scripts/eval-retrieval.mjs

@@ -1,5 +1,4 @@
 import { test, expect } from '@playwright/test'
-import { existsSync } from 'node:fs'
 import { strToU8, zipSync } from 'fflate'
 import { registerAndEnter, clickButton } from './helpers'
 
@@ -130,7 +129,6 @@ test('AI 气泡渲染 Markdown 不显示原始星号，未完整结束的流式�
 })
 
 test('历年题与考点共用记录，离线相似题可查看', async ({ page }) => {
-  test.skip(!existsSync('src/local/guide.json'), '需本机资料')
   await registerAndEnter(page)
   await page.getByText('刷题', { exact: true }).click()
   await page.getByText('考点顺序').click()
@@ -156,7 +154,6 @@ test('历年题与考点共用记录，离线相似题可查看', async ({ page 
 test('提示不附相似题、追问后旧相似题不丢且重开仍在、头像位置与图标及自我介绍正确', async ({
   page,
 }) => {
-  test.skip(!existsSync('src/local/guide.json'), '需本机资料')
   await registerAndEnter(page)
   await clickButton(page, '刷题')
   await clickButton(page, '考点顺序')

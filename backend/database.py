@@ -53,7 +53,7 @@ def initialize():
     with connection() as db:
         db.execute("PRAGMA journal_mode=WAL")
         db.executescript(SCHEMA)
-        raw = (DATA / "1994-2026.json.gz").read_bytes()
+        raw = (DATA / "1988-2026.json.gz").read_bytes()
         topics = (DATA / "topics.json.gz").read_bytes()
         digest = hashlib.sha256(raw + topics).hexdigest()
         db.execute("BEGIN IMMEDIATE")

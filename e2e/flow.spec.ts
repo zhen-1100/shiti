@@ -1,4 +1,3 @@
-import { existsSync } from 'node:fs'
 import { expect, test } from '@playwright/test'
 import { registerAndEnter, seedLegacyGuestDb, clickButton } from './helpers'
 
@@ -122,7 +121,7 @@ test('考点顺序只展示六科，自定义库与空状态不混入', async ({
 test('年份入口与本机导题', async ({ page }) => {
   await registerAndEnter(page)
   await page.locator('nav.tab-bar').getByText('刷题').click()
-  if (existsSync('src/local/2024.json')) await expect(page.locator('.years button')).toHaveCount(39)
+  await expect(page.locator('.years button')).toHaveCount(39)
   await expect(page.getByText('更早年份')).toHaveCount(0)
   await page.screenshot({ path: '.local/bank.png' })
 

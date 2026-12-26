@@ -1,7 +1,7 @@
 import type { Question } from '../src/quiz'
 
 // 从 2026 年真题截取的真实题目，仅作为单元测试夹具（单选、多选、B 型各一）。
-// 完整题库见 src/local/1994-2026.json.gz，运行 npm run dev 后即可刷全部年份。
+// 完整题库见 src/local/1988-2026.json.gz，运行 npm run dev 后即可刷全部年份。
 export const sampleQuestions: Question[] = [
   {
     "id": "306-2026-2",

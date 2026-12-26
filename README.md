@@ -8,7 +8,7 @@
 
 拾题把历年真题、错题复习和教材查证放在同一套练习流程里。内置 **1988–2026 年的 39 套回忆版真题，共 6,416 道**。在安卓手机上可以离线刷题，在电脑上可以用自己的 PDF 建立知识库，从一道错题跳到教材原文。
 
-**[下载安卓 APK](https://github.com/zhen-1100/shiti/releases/latest) · [下载源码 ZIP](https://github.com/zhen-1100/shiti/archive/refs/heads/main.zip) · [本地部署](docs/web.md) · [下载题库](https://github.com/zhen-1100/shiti/raw/refs/heads/main/src/local/1994-2026.json.gz)**
+**[下载安卓 APK](https://github.com/zhen-1100/shiti/releases/latest) · [下载源码 ZIP](https://github.com/zhen-1100/shiti/archive/refs/heads/main.zip) · [本地部署](docs/web.md) · [下载题库](https://github.com/zhen-1100/shiti/raw/refs/heads/main/src/local/1988-2026.json.gz)**
 
 | 学习首页 | 逐题练习 | 答题卡 | 整卷报告 |
 |:---:|:---:|:---:|:---:|
@@ -85,9 +85,9 @@ flowchart TB
 
 ## 题库下载
 
-[真题与解析](https://github.com/zhen-1100/shiti/raw/refs/heads/main/src/local/1994-2026.json.gz) · [考点索引](https://github.com/zhen-1100/shiti/raw/refs/heads/main/src/local/topics.json.gz) · [5 张题图](src/local/figures/)
+[真题与解析](https://github.com/zhen-1100/shiti/raw/refs/heads/main/src/local/1988-2026.json.gz) · [考点索引](https://github.com/zhen-1100/shiti/raw/refs/heads/main/src/local/topics.json.gz) · [5 张题图](src/local/figures/)
 
-题库沿用文件名 `1994-2026.json.gz`，实际从 1988 年开始。可用 7-Zip 或 gzip 解压并读取 JSON。题库可能与原卷有差异，欢迎附上年份、题号和具体问题提交 [Issue](https://github.com/zhen-1100/shiti/issues)。
+可用 7-Zip 或 gzip 解压并读取 JSON。题库可能与原卷有差异，欢迎附上年份、题号和具体问题提交 [Issue](https://github.com/zhen-1100/shiti/issues)。
 
 ## 源码与开发
 

@@ -12,7 +12,7 @@ from .search import catalog, retrieve
 def main():
     available = {b["title"] for b in catalog()}
     groups = defaultdict(list)
-    for bank in json.loads(gzip.decompress((DATA / "1994-2026.json.gz").read_bytes())):
+    for bank in json.loads(gzip.decompress((DATA / "1988-2026.json.gz").read_bytes())):
         for q in bank["questions"]:
             if not q.get("links"):
                 continue

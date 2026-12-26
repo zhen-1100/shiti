@@ -5,7 +5,7 @@ import { gunzipSync } from 'node:zlib'
 import type { Bank } from '../src/bank.ts'
 
 test('公开题库覆盖 1988–2026 年，6,416 道题的编号唯一且年份匹配', () => {
-  const file = new URL('../src/local/1994-2026.json.gz', import.meta.url)
+  const file = new URL('../src/local/1988-2026.json.gz', import.meta.url)
   const banks: Bank[] = JSON.parse(gunzipSync(readFileSync(file)).toString('utf8'))
   const years = Array.from({ length: 39 }, (_, i) => 1988 + i)
   assert.deepEqual(banks.map((bank) => bank.id).sort(), years.map((year) => 'exam-' + year))

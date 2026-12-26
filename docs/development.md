@@ -82,10 +82,10 @@ Set-Location android
 | [`src/tutor.ts`](../src/tutor.ts) · [`src/tutor/`](../src/tutor/) | AI 答疑路由、题库检索与 Markdown 渲染 |
 | [`src/importBank.ts`](../src/importBank.ts) · [`src/documents.ts`](../src/documents.ts) · [`src/ocr.ts`](../src/ocr.ts) | 自定义导题、文档解析与 OCR |
 | [`src/update.ts`](../src/update.ts) | 应用内更新检查与校验 |
-| [`src/local/`](../src/local/) | 39 套 6,416 道真题题库（`1994-2026.json.gz`）、考点索引 `topics.json.gz`、5 张题图 `figures/` |
+| [`src/local/`](../src/local/) | 39 套 6,416 道真题题库（`1988-2026.json.gz`）、考点索引 `topics.json.gz`、5 张题图 `figures/` |
 | [`android/`](../android/) | Capacitor 安卓工程与原生插件（AppUpdate、ApiVault、AnswerStream 等） |
 | [`e2e/`](../e2e/) · [`tests/`](../tests/) | 端到端测试与单元测试 |
-| [`scripts/`](../scripts/) | 题库整理、APK 校验、签名与发布脚本 |
+| [`scripts/`](../scripts/) | 历年真题相似题检索评估脚本 |
 | [`backend/library.py`](../backend/library.py) · [`backend/pages.mjs`](../backend/pages.mjs) | 逐页提取 PDF、分段、构建全文和 TF-IDF 索引 |
 | [`backend/dense.py`](../backend/dense.py) · [`backend/search.py`](../backend/search.py) | 本机向量构建、融合检索、重排和原文访问 |
 | [`src/evaluation.ts`](../src/evaluation.ts) | 同题多策略对比、选项判分和引用检查 |
@@ -143,23 +143,14 @@ flowchart TD
 
 整理后的年度题库随源码提供，放在 [`src/local/`](../src/local/)：
 
-- [`1994-2026.json.gz`](../src/local/1994-2026.json.gz)：gzip 压缩的 39 套、6,416 道真题（约 2.1 MB，解压后约 6.9 MB JSON），每套包含 `id`、`name`、`topic` 和 `questions`；每题包含题干、选项、正确选项、解析、提示、题型和考点链接。
+- [`1988-2026.json.gz`](../src/local/1988-2026.json.gz)：gzip 压缩的 39 套、6,416 道真题（约 2.1 MB，解压后约 6.9 MB JSON），每套包含 `id`、`name`、`topic` 和 `questions`；每题包含题干、选项、正确选项、解析、提示、题型和考点链接。
 - [`topics.json.gz`](../src/local/topics.json.gz)：考点索引（约 20 KB），按学科和章节组织题目编号。
 - [`figures/`](../src/local/figures/)：5 张题图（心电图、影像等），已压缩到手机屏宽。
 
-**只想拿题库数据？** 下载 [`src/local/1994-2026.json.gz`](https://github.com/zhen-1100/shiti/raw/refs/heads/main/src/local/1994-2026.json.gz) 后解压即可（`gzip -d 1994-2026.json.gz`，Windows 可用 7-Zip），得到 `1994-2026.json`，格式见上。
+**只想拿题库数据？** 下载 [`src/local/1988-2026.json.gz`](https://github.com/zhen-1100/shiti/raw/refs/heads/main/src/local/1988-2026.json.gz) 后解压即可（`gzip -d 1988-2026.json.gz`，Windows 可用 7-Zip），得到 `1988-2026.json`，格式见上。
 
-`public/papers/` 里的原卷 PDF、`dist/`、APK 都被 `.gitignore` 忽略，不随仓库提供。本机有原卷资料时，可在安装 pypdfium2、numpy、Pillow 的 Python 环境中运行以下脚本重新生成题库与索引：
+仓库已包含整理好的题库。修改题库后运行 `npm test`，检查年份覆盖、题目数量和编号唯一性。原卷 PDF 保存在本机。
 
-```powershell
-python scripts/annual.py "真题目录"
-python scripts/chapters.py "真题目录"
-python scripts/figures.py "真题目录"
-python scripts/audit.py "真题目录"
-python scripts/report.py
-```
-
-- 复核脚本还需要私有的 `.local/audit` 离线资料；未配备这些文件时不能重新生成复核决策。
 - 题目身份由「306 + 年份 + 原题号」确定；遇到同年重复编号先核对版本，2007 年基础类和临床类分别追加分卷标识。
 - 考点索引 `src/local/topics.json.gz` 可选，每项包含 `subject`、`name` 和 `ids`，分别表示学科、章节、按练习顺序排列的题目编号。
 - 年度题库覆盖 1988–2026 年共 39 套、6,416 题：2017–2026 每年 165 题（A 115 / B 20 / X 30），2008–2016 每年 180 题，更早年份题量不等。
@@ -187,15 +178,12 @@ npm run android:sync
 Set-Location android
 .\gradlew.bat :app:assembleDebug
 
-# 正式包
-.\gradlew.bat :app:assembleRelease
 Set-Location ..
-.\scripts\sign-android.ps1
 ```
 
-- `scripts/sign-android.ps1` 使用当前 Windows 账户保护签名口令，签名文件保存在 `%LOCALAPPDATA%\Shiti\Signing`，**不会提交到仓库**。签名文件及其口令需要另外安全保管，迁机前应在原 Windows 账户下完成密钥备份。
+- 构建正式包时，用 Android Studio 打开 `android/`，选择 Generate Signed Bundle / APK，选择 APK 和 release，使用自己的密钥库签名。请单独备份密钥库和口令。
 - 升级必须使用同一签名；正式包不能直接覆盖调试包。
-- 发布包与更新日志通过本仓库的 [Releases](https://github.com/zhen-1100/shiti/releases) 分发，应用内更新检查也指向本仓库。`scripts/publish-update.py` 负责上传 APK 与更新日志。
+- 发布包与更新日志通过本仓库的 [Releases](https://github.com/zhen-1100/shiti/releases) 分发，应用内更新检查也指向本仓库。
 - 分支项目请替换应用 ID、更新仓库地址、签名和发布账号，或移除内置更新入口；上游安装包不能为分支项目提供更新。
 
 ---
