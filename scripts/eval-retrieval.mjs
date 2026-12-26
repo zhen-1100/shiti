@@ -4,7 +4,6 @@ const browser = await chromium.launch({ channel: process.env.TEST_BROWSER || und
 try {
   const page = await browser.newPage()
   await page.goto(process.env.TEST_URL || 'http://127.0.0.1:5196/')
-  await page.locator('nav').waitFor()
   const scores = await page.evaluate(async () => {
     const { examBanks } = await import('/src/papers.ts')
     const { createIndex } = await import('/src/retrieve.ts')
@@ -25,7 +24,15 @@ try {
       if (rank === 0) hit1++
       if (rank >= 0) hit3++
     }
-    return { testYear, train: train.length, eligible: test.length, hit1, hit3, empty }
+    return {
+      testYear,
+      heldOut: all.length - train.length,
+      train: train.length,
+      eligible: test.length,
+      hit1,
+      hit3,
+      empty,
+    }
   })
   console.log(scores)
   assert.ok(scores.eligible && scores.hit3)
