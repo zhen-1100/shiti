@@ -185,6 +185,7 @@ const scoreText = computed(() => {
   color: var(--deck-muted);
 }
 .result-rate {
+  container-type: inline-size;
   display: flex;
   align-items: baseline;
   justify-content: space-between;
@@ -203,16 +204,19 @@ const scoreText = computed(() => {
   margin-right: auto;
 }
 .result-rate strong {
-  /* 三位数总分（如 272.5）也要和正确率排在同一行，窄屏按视口宽度等比缩小 */
-  font-size: clamp(24px, 9.4vw, 54px);
+  /* 三位数总分（如 272.5）也要和正确率排在同一行，按卡片可用宽度缩放，给不同系统字体留出余量 */
+  font-size: clamp(22px, 7vw, 54px);
+  font-size: clamp(22px, 9.5cqw, 54px);
   line-height: 1;
 }
 .result-rate span {
-  font-size: clamp(12px, 4.2vw, 20px);
+  font-size: clamp(12px, 3.4vw, 20px);
+  font-size: clamp(12px, 4.5cqw, 20px);
 }
 .result-rate em {
   font-style: normal;
-  font-size: clamp(11px, 3.4vw, 14px);
+  font-size: clamp(11px, 3vw, 14px);
+  font-size: clamp(11px, 3.6cqw, 14px);
   margin-left: clamp(3px, 1.2vw, 8px);
   color: var(--deck-muted);
 }

@@ -6,7 +6,9 @@
 
 关键词：考研 306 · 西医综合 · 西综 · 考研刷题 · 西综刷题 · 306 真题 · 考研真题 · 医学考研 · 拾题 shiti · Kaoyan 306 · offline quiz
 
-[下载最新版本](https://github.com/zhen-1100/shiti/releases/latest) · [全部版本与更新日志](https://github.com/zhen-1100/shiti/releases) · [常见问题](#常见问题) · [源码与开发](#源码与开发)
+[下载最新版 APK](https://github.com/zhen-1100/shiti/releases/latest) · [下载真题库（JSON.gz）](https://raw.githubusercontent.com/zhen-1100/shiti/main/src/local/1994-2026.json.gz) · [全部版本与更新日志](https://github.com/zhen-1100/shiti/releases) · [常见问题](#常见问题) · [源码与开发](#源码与开发)
+
+只想下载真题？上方题库包含 1988–2026 年共 39 套、6,416 道回忆版真题及解析，无需安装 App。文件名沿用 `1994-2026.json.gz`，解压后得到 JSON。另可下载 [考点索引](https://raw.githubusercontent.com/zhen-1100/shiti/main/src/local/topics.json.gz) 和查看 [5 张题图](src/local/figures/)。
 
 > **关于旧版项目**：早期原型 `kaoyan-306-medical-quiz`（2026 年 7 月）已停止维护，不再更新。**拾题（本仓库）是它的后续更新版本**：界面与交互重新设计，题库重新整理、校对，题型标签、年度分卷与解析更完整准确；完整题库已随本仓库与安装包提供。新用户请直接下载本仓库的最新版本。
 
@@ -158,7 +160,7 @@
 
 | | 内容 |
 |---|---|
-| **有** | 完整前端源码（Vue 3 + TypeScript）、Capacitor 安卓壳、38 条单元测试、45 条端到端测试、构建/签名/发布脚本、6,416 道真题题库（`src/local/1994-2026.json.gz`）、考点索引与题图、开发文档 |
+| **有** | 完整前端源码（Vue 3 + TypeScript）、Capacitor 安卓壳、39 条单元测试、45 条端到端测试、构建/签名/发布脚本、6,416 道真题题库（`src/local/1994-2026.json.gz`）、考点索引与题图、开发文档 |
 | **没有** | 原卷 PDF/DOCX、私人复核资料、API Key、签名证书 |
 
 > 题库随源码放在 [`src/local/`](src/local/)：`1994-2026.json.gz` 是 gzip 压缩的 39 套 6,416 道真题（构建时自动解压，无需额外依赖），`topics.json.gz` 是考点索引，`figures/` 是 5 张题图。clone 后运行网页版就能直接刷全部年份。单元测试使用 `tests/fixture.ts` 里截取的 4 道真题作为夹具。
@@ -190,7 +192,7 @@ npx playwright install chromium
 npm run test:e2e
 ```
 
-- `npm test`：38 条单元测试，覆盖认证、判分、计分、题库格式、主题等。
+- `npm test`：39 条单元测试，覆盖认证、判分、计分、题库格式、主题等。
 - `npm run test:e2e`：45 条 Playwright 测试，覆盖注册登录、练习/模考、答题卡配色、300 分总分、导题、备份、更新、夜间模式等。仓库已自带年度题库，依赖真题的用例会直接运行；删掉 `src/local/` 时会自动跳过。
 - Windows 已安装 Edge 时，可在 PowerShell 里设置 `$env:TEST_BROWSER="msedge"`，跳过安装 Chromium。
 
@@ -278,7 +280,7 @@ flowchart TD
 - [`topics.json.gz`](src/local/topics.json.gz)：考点索引（约 20 KB），按学科和章节组织题目编号。
 - [`figures/`](src/local/figures/)：5 张题图（心电图、影像等），已压缩到手机屏宽。
 
-**只想拿题库数据？** 下载 [`src/local/1994-2026.json.gz`](https://github.com/zhen-1100/shiti/raw/main/src/local/1994-2026.json.gz) 后解压即可（`gzip -d 1994-2026.json.gz`，Windows 可用 7-Zip 或 `tar -xzf`），得到 `1994-2026.json`，格式见上。
+**只想拿题库数据？** 下载 [`src/local/1994-2026.json.gz`](https://raw.githubusercontent.com/zhen-1100/shiti/main/src/local/1994-2026.json.gz) 后解压即可（`gzip -d 1994-2026.json.gz`，Windows 可用 7-Zip），得到 `1994-2026.json`，格式见上。
 
 `public/papers/` 里的原卷 PDF、`dist/`、APK 都被 `.gitignore` 忽略，不随仓库提供。本机有原卷资料时，可在安装 pypdfium2、numpy、Pillow 的 Python 环境中运行以下脚本重新生成题库与索引：
 
