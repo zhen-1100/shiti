@@ -1,4 +1,4 @@
-import { web, user, save } from '../web'
+import { pages, web, user, save } from '../web'
 import { ref } from 'vue'
 import { clearApi } from './vault'
 import { deleteDB } from 'idb'
@@ -15,9 +15,13 @@ import {
 } from './accounts'
 
 const GUEST_CLAIM_KEY = 'shiti:guest-claimed'
-export const currentUser = ref<Omit<Account, 'salt' | 'hash' | 'iterations'> | undefined>(
-  web ? user : typeof localStorage === 'undefined' ? undefined : getSessionAccount(localStorage),
-)
+function initialProfile(): Omit<Account, 'salt' | 'hash' | 'iterations'> | undefined {
+  // Pages 只使用当前浏览器的独立学习库，刷新后仍能打开同一份记录。
+  if (pages) return { id: 'pages', username: 'pages', nickname: '拾题访客', avatar: 0, createdAt: 0 }
+  if (web) return user
+  if (typeof localStorage !== 'undefined') return getSessionAccount(localStorage)
+}
+export const currentUser = ref(initialProfile())
 export const scope = currentUser.value ? 'shiti:' + currentUser.value.id + ':' : 'shiti:'
 export const accountDbName = (id: string) => 'shiti-' + id
 

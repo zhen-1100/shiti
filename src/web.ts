@@ -3,6 +3,7 @@ import type { Bank } from './bank'
 import type { Chapter } from './topics'
 
 export const web = import.meta.env.MODE === 'web'
+export const pages = import.meta.env.MODE === 'pages'
 export type WebUser = Omit<Account, 'salt' | 'hash' | 'iterations'> & {
   elapsed: number
   target: string

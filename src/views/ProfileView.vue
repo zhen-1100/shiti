@@ -20,7 +20,7 @@ import {
   LogOut,
   Upload,
 } from 'lucide-vue-next'
-import { web } from '../web'
+import { pages, web } from '../web'
 import { currentUser, saveUserProfile, signOut, deleteCurrentAccount } from '../auth/session'
 import { avatarIcons, loadAvatarFile } from '../auth/avatar'
 import { daysUntil, streak, reviewPlan, duration } from '../study'
@@ -121,7 +121,7 @@ const items = [
   { name: '检查更新', icon: Download },
   { name: '设置', icon: Settings },
   { name: '主题颜色', icon: PaletteIcon },
-  { name: '注销账号', icon: Trash2 },
+  ...(pages ? [] : [{ name: '注销账号', icon: Trash2 }]),
 ]
 const faqs = [
   {
@@ -144,7 +144,10 @@ const faqs = [
     q: '「问拾题」的 API Key 会上传或保存吗？',
     a: '安卓端按本机账号加密保存密钥，网页版只在当前页面内存中使用。切换接口需重新填写，点「断开并清除配置」可删除已保存的配置。',
   },
-  {
+  pages ? {
+    q: '在线体验版如何保存进度？',
+    a: '记录只保存在当前浏览器。使用无痕模式、清除网站数据或更换设备可能导致进度丢失。请在「我的 → 设置 → 本机备份」中导出备份。',
+  } : {
     q: '本机多个账号之间如何隔离？退出登录和注销有什么区别？',
     a: web ? '记录按账号保存在本机数据库。退出后可重新登录，注销会永久删除该账号的记录。' : '每个账号拥有独立的本地数据库和偏好设置。第一个注册的账号会自动继承旧版游客记录，后续账号从零开始。退出登录只是回到登录页，记录保留；注销账号需要输入登录账号确认，会永久删除该账号的全部本机记录。',
   },
@@ -254,12 +257,13 @@ async function logout() {
       </div>
       <div class="identity-info">
         <h2>{{ user.nickname }}</h2>
-        <small class="login-id">账号：{{ user.username }}</small>
+        <small v-if="pages" class="login-id">在线体验 · 进度仅保存在此浏览器</small>
+        <small v-else class="login-id">账号：{{ user.username }}</small>
         <div>
           <button class="badge" @click="emit('setDate')"><CalendarDays />{{ countdown }}</button>
         </div>
       </div>
-      <button class="edit-btn" aria-label="编辑资料" @click="open('编辑资料')">
+      <button v-if="!pages" class="edit-btn" aria-label="编辑资料" @click="open('编辑资料')">
         <Pencil />
       </button>
     </div>
@@ -293,8 +297,11 @@ async function logout() {
       </button>
     </div>
 
-    <button class="logout-btn" @click="open('退出登录')"><LogOut />退出登录</button>
-    <p class="footnote">{{ web ? '账号与学习记录保存在本机 SQLite 数据库。' : '账号与学习记录仅保存在本机，不会上传服务器。' }}</p>
+    <p v-if="pages" class="footnote">换设备或清除浏览器数据前，请先到「设置」导出本机备份。</p>
+    <template v-else>
+      <button class="logout-btn" @click="open('退出登录')"><LogOut />退出登录</button>
+      <p class="footnote">{{ web ? '账号与学习记录保存在本机 SQLite 数据库。' : '账号与学习记录仅保存在本机，不会上传服务器。' }}</p>
+    </template>
 
     <dialog ref="dialog" class="profile-dialog" :aria-label="panel">
       <div class="profile-dialog-head">

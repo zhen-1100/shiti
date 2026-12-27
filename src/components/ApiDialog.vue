@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { ref, computed, watch } from 'vue'
 import { X } from 'lucide-vue-next'
+import { pages } from '../web'
 import {
   complete,
   configure,
@@ -100,7 +101,8 @@ defineExpose({ open })
       <h2>接入 API</h2>
       <button aria-label="关闭配置" @click="close"><X /></button>
     </div>
-    <small
+    <small v-if="pages">请使用允许浏览器跨域访问的 HTTPS 兼容接口。提问内容和密钥会直接发送至你配置的服务，刷新页面后需重新填写密钥。</small>
+    <small v-else
       >支持 OpenAI
       兼容接口。安卓按本机账号加密保存密钥，网页版刷新后需重新填写。更换接口时须重新输入。</small
     >

@@ -6,6 +6,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "build:pages": "vue-tsc --noEmit && vite build --mode pages --outDir .local/pages/shiti",
     "build:web": "vue-tsc --noEmit && vite build --mode web --outDir .local/web/dist",
     "start:web": "python -m backend",
     "build": "vue-tsc --noEmit && vite build",
