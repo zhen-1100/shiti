@@ -6,8 +6,6 @@
 
 [![在线体验](https://img.shields.io/badge/在线体验-立即刷题-137463?style=for-the-badge)](https://zhen-1100.github.io/shiti/)
 
-[![自动化检查](https://github.com/zhen-1100/shiti/actions/workflows/check.yml/badge.svg?branch=main)](https://github.com/zhen-1100/shiti/actions/workflows/check.yml)
-
 拾题把历年真题、错题复习和教材查证放在同一套练习流程里。内置 **1988–2026 年的 39 套回忆版真题，共 6,416 道**。在安卓手机上可以离线刷题，在电脑上可以用自己的 PDF 建立知识库，从一道错题跳到教材原文。
 
 **[下载安卓 APK](https://github.com/zhen-1100/shiti/releases/latest) · [下载源码 ZIP](https://github.com/zhen-1100/shiti/archive/refs/heads/main.zip) · [本地部署](docs/web.md) · [下载题库](https://github.com/zhen-1100/shiti/raw/refs/heads/main/src/local/1988-2026.json.gz)**
